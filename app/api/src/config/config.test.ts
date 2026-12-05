@@ -136,4 +136,18 @@ describe("API Environment Configuration Validation", () => {
       assert.equal(invalid.success, false);
     });
   });
+
+  describe("COOKIE_SECURE validation", () => {
+    test("parses boolean strings and undefined", () => {
+      const unset = envSchema.safeParse({});
+      const truthy = envSchema.safeParse({ COOKIE_SECURE: "true" });
+      const falsy = envSchema.safeParse({ COOKIE_SECURE: "false" });
+      assert.equal(unset.success, true);
+      if (unset.success) assert.equal(unset.data.COOKIE_SECURE, undefined);
+      assert.equal(truthy.success, true);
+      if (truthy.success) assert.equal(truthy.data.COOKIE_SECURE, true);
+      assert.equal(falsy.success, true);
+      if (falsy.success) assert.equal(falsy.data.COOKIE_SECURE, false);
+    });
+  });
 });

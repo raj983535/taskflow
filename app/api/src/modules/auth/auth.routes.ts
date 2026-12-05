@@ -60,7 +60,7 @@ function getSessionCookieOptions(): CookieOptions {
   return {
     httpOnly: true,
     sameSite: "lax",
-    secure: config.NODE_ENV === "production",
+    secure: config.COOKIE_SECURE ?? config.NODE_ENV === "production",
     path: "/",
     maxAge: SESSION_TTL_MS,
   };
@@ -148,7 +148,7 @@ export function createAuthRouter(
       res.clearCookie(SESSION_COOKIE_NAME, {
         httpOnly: true,
         sameSite: "lax",
-        secure: config.NODE_ENV === "production",
+        secure: config.COOKIE_SECURE ?? config.NODE_ENV === "production",
         path: "/",
       });
       res.status(204).send();

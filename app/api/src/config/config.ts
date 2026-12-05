@@ -78,6 +78,16 @@ export const envSchema = z.object({
       })
       .optional()
   ),
+
+  COOKIE_SECURE: z.preprocess(
+    (val) => {
+      if (val === undefined || val === "") return undefined;
+      if (val === "true" || val === true) return true;
+      if (val === "false" || val === false) return false;
+      return val;
+    },
+    z.boolean().optional()
+  ),
 });
 
 export type Config = z.infer<typeof envSchema>;

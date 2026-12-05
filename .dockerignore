@@ -1,0 +1,18 @@
+# Dependencies and build outputs (rebuilt cleanly inside Docker)
+node_modules
+**/node_modules
+**/dist
+.vite
+
+# Environment secrets (NEVER copy local .env into container images)
+.env
+**/.env
+!.env.example
+!**/.env.example
+
+# Git, docs, CI, and logs
+.git
+.github
+docs
+tests
+*.log

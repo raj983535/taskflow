@@ -1,7 +1,7 @@
 # TaskFlow project context for coding agents
 
 **Last reviewed:** 2026-12-05  
-**Current state:** Stage 4 Frontend and Task Management Experience (Implemented & Verified)  
+**Current state:** Stage 5 Docker and Local Development Environment (Implemented; container execution pending local Docker install)  
 **Purpose:** Give a human or AI coding agent complete, accurate context to begin work safely without relying on a private chat history.
 
 ---
@@ -61,11 +61,12 @@ Do not quietly substitute other frameworks, databases, or cloud providers withou
   - Dark obsidian + lavender-plum Bento UI (`app/web/src/styles/index.css`) with custom `IntersectionObserver` Scroll-On Animations (`useScrollReveal`, `Reveal`), `:focus-visible`, and `prefers-reduced-motion`.
   - Complete authentication experience (`AuthExperience.tsx`) wired to `/api/auth/register` and `/api/auth/login` with inline Zod error mapping.
   - Interactive Bento dashboard, clickable `ProfileModal` (`PATCH /api/auth/me`), backend-gated Admin Overview (`GET /api/admin/overview`), and mobile-responsive 3-column Kanban board (`DashboardWorkspace.tsx`, `TaskModal.tsx`) verified via Chrome DevTools MCP (`390x844` & `1440x900`).
-- **Documentation:** Root `README.md`, `folderstructure.md`, [Stage 1 Guide](architecture/01-workspace-and-application-foundation.md), [Stage 2 Guide](architecture/02-database-and-persistence.md), [Stage 3 Guide](features/03-authentication-and-task-api.md), [Stage 4 Guide](features/04-frontend-kanban-experience.md), ADR 0001, ADR 0002, ADR 0003, and ADR 0004.
+- **Docker & Compose (`infrastructure/docker/`, Stage 5):**
+  - Multi-stage `Dockerfile.api`, `Dockerfile.web`, `.dockerignore`, `nginx.conf`, `docker-compose.yml`, and `.env.docker.example` (ready to run with `docker compose up --build`; not yet executed locally because Docker is not installed on this machine).
+- **Documentation:** Root `README.md`, `folderstructure.md`, [Stage 1 Guide](architecture/01-workspace-and-application-foundation.md), [Stage 2 Guide](architecture/02-database-and-persistence.md), [Stage 3 Guide](features/03-authentication-and-task-api.md), [Stage 4 Guide](features/04-frontend-kanban-experience.md), [Stage 5 Guide](infrastructure/05-docker-and-compose.md), and ADRs 0001–0005.
 
 ### Pending Implementation (Upcoming Stages):
-- **Stage 5:** Docker multi-stage builds and Docker Compose orchestration.
-- **Stage 6:** GitHub Actions CI/CD workflows for automated linting, testing, and builds.
+- **Stage 6:** Advanced CI/CD, linting, and container verification workflows.
 - **Stages 7–11:** AWS deployment, monitoring, scaling, Kubernetes, and Terraform.
 
 ---
