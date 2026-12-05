@@ -6,17 +6,16 @@ TaskFlow is a task-management application and a practical engineering learning p
 
 ---
 
-## Current Status: Stage 2 PostgreSQL and Data Persistence
+## Current Status: Stage 3 Authentication, Authorization, and Core Task API
 
-The repository has completed **Stage 1 (Application Foundation)** and **Stage 2 (PostgreSQL and Data Persistence)**:
-- **`app/api/`**: Node.js + Express + TypeScript backend with Helmet security headers, CORS origin enforcement, strongly typed Zod environment validation, `pg` PostgreSQL connection pooling (Neon TLS), transactional SQL migration runner (`db:migrate`), graceful shutdown lifecycle, and modular health probes (`/health/live`, DB-backed `/health/ready`).
+The repository has completed **Stage 1 (Application Foundation)**, **Stage 2 (PostgreSQL and Data Persistence)**, and **Stage 3 (Authentication, Authorization, and Core Task CRUD API)**:
+- **`app/api/`**: Node.js + Express + TypeScript backend with Helmet, CORS, Zod validation, `pg` connection pooling (Neon TLS), transactional SQL migrations (`db:migrate`), `scrypt` + `HttpOnly` session auth (`/api/auth/*`), ownership-enforced Task CRUD (`/api/tasks/*`), graceful shutdown, and health probes (`/health/live`, `/health/ready`).
 - **`database/migrations/`**: Versioned PostgreSQL migrations (`001_create_users_table.sql`, `002_create_sessions_table.sql`, `003_create_tasks_table.sql`).
 - **`app/web/`**: React 19 + Vite + TypeScript frontend with a responsive design system, client-side health indicator, accessible live regions, and local development proxy routing.
-- **Root Monorepo & CI**: npm workspaces managing `app/api` and `app/web` with unified type checking, 30 automated tests via `node:test`, and `.github/workflows/ci.yml`.
+- **Root Monorepo & CI**: npm workspaces managing `app/api` and `app/web` with unified type checking, 37 automated tests via `node:test`, and `.github/workflows/ci.yml`.
 
 **Pending Work (Upcoming Stages):**
-- Stage 3: Task CRUD endpoints, Zod request schemas, and server-side session authentication.
-- Stage 4: Interactive React Kanban board.
+- Stage 4: Interactive React Kanban board and authentication UI.
 - Stages 5–11: Docker, advanced CI/CD, AWS cloud deployment, monitoring, scaling, and infrastructure as code.
 
 ---
