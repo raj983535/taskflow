@@ -17,13 +17,14 @@ In Stage 3, TaskFlow gained real multi-user authentication (`/api/auth/*`) and u
 - **Zero-Dependency Scroll-On Animation (SOA):**
   - [app/web/src/hooks/useScrollReveal.ts](../../../app/web/src/hooks/useScrollReveal.ts): `IntersectionObserver` hook triggering one-shot reveal transitions when sections scroll into view, respecting `prefers-reduced-motion: reduce`.
   - [app/web/src/components/Reveal.tsx](../../../app/web/src/components/Reveal.tsx): Reusable `<Reveal>` wrapper supporting `up`, `left`, and `scale` directions and staggered `delayMs`.
-- **Authentication & Landing Experience:**
-  - [app/web/src/features/auth/AuthExperience.tsx](../../../app/web/src/features/auth/AuthExperience.tsx): Sticky glass navigation bar, live `/health/ready` indicator, hero section with ambient lavender glow, Login/Register form with inline field errors, and SOA-animated architecture showcase sections.
+- **Authentication, Profile, & Landing Experience:**
+  - [app/web/src/features/auth/AuthExperience.tsx](../../../app/web/src/features/auth/AuthExperience.tsx): Sticky glass navigation bar, user-centric hero and feature showcase with SOA animations, and Login/Register form with inline field errors.
+  - [app/web/src/features/auth/ProfileModal.tsx](../../../app/web/src/features/auth/ProfileModal.tsx): Clickable account profile dialog allowing signed-in users to edit their display name (`PATCH /api/auth/me`).
 - **Obsidian Bento Kanban Workspace:**
   - [app/web/src/features/tasks/DashboardWorkspace.tsx](../../../app/web/src/features/tasks/DashboardWorkspace.tsx): Sidebar navigation (`Dashboard`, `Kanban Board`, `High Priority`), greeting header, status filter pills, search bar, Bento overview cards (completion progress, Priority Watchlist, 2x2 status breakdown), and 3-column Kanban board (`To Do`, `In Progress`, `Completed`) with quick status moves, inline delete confirmation, and loading/empty states.
   - [app/web/src/features/tasks/TaskModal.tsx](../../../app/web/src/features/tasks/TaskModal.tsx): Accessible modal (`Escape` key, backdrop close) for creating and editing tasks.
 - **Root App & Styling:**
-  - [app/web/src/app/App.tsx](../../../app/web/src/app/App.tsx): Bootstraps session state via `GET /api/auth/me` and `GET /health/ready` in parallel with `AbortController`.
+  - [app/web/src/app/App.tsx](../../../app/web/src/app/App.tsx): Bootstraps session state via `GET /api/auth/me` with `AbortController` (non-blocking, instant load when unauthenticated).
   - [app/web/src/styles/index.css](../../../app/web/src/styles/index.css): Dark obsidian + lavender-plum CSS theme, SOA keyframes/transitions, responsive breakpoints, and `prefers-reduced-motion` support.
 
 ## 3. Beginner's mental model

@@ -44,6 +44,13 @@ const loginSchema = z.object({
     .min(1, "Password is required."),
 });
 
+const updateProfileSchema = z.object({
+  name: z
+    .string({ required_error: "Name is required." })
+    .trim()
+    .max(120, "Name must be 120 characters or fewer."),
+});
+
 function getSessionCookieOptions(): CookieOptions {
   return {
     httpOnly: true,
@@ -146,6 +153,26 @@ export function createAuthRouter(
 
   router.get("/me", requireAuth, (req: AuthenticatedRequest, res: Response) => {
     res.status(200).json({ user: req.user });
+  });
+
+  router.patch("/me", requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    try {
+      const parsed = updateProfileSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json(formatZodError(parsed.error, "Please correct your profile details."));
+        return;
+      }
+
+      const updatedUser = await authRepo.updateUserName(req.user!.id, parsed.data.name);
+      if (!updatedUser) {
+        res.status(404).json({ message: "User not found." });
+        return;
+      }
+
+      res.status(200).json({ user: updatedUser });
+    } catch (err) {
+      next(err);
+    }
   });
 
   return router;

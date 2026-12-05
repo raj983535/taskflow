@@ -27,4 +27,5 @@ export interface AuthRepository {
   createSession(input: { userId: string; tokenHash: string; expiresAt: Date }): Promise<string>;
   findActiveSessionUser(tokenHash: string): Promise<SessionUserResult | null>;
   deleteSessionByTokenHash(tokenHash: string): Promise<void>;
+  updateUserName(userId: string, name: string): Promise<PublicUser | null>;
 }

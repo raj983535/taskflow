@@ -1,20 +1,19 @@
 import { useState, FormEvent } from "react";
 import { authApi, ApiClientError } from "../../services/apiClient";
-import type { HealthReadyResponse, User } from "../../types/api";
+import type { User } from "../../types/api";
 import { Reveal } from "../../components/Reveal";
 import {
   BrandMarkIcon,
-  DatabaseIcon,
+  CalendarIcon,
   KanbanIcon,
   ShieldIcon,
 } from "../../components/Icons";
 
 interface AuthExperienceProps {
   onAuthenticated: (user: User) => void;
-  healthStatus: { ok: boolean; data: HealthReadyResponse | null } | null;
 }
 
-export function AuthExperience({ onAuthenticated, healthStatus }: AuthExperienceProps) {
+export function AuthExperience({ onAuthenticated }: AuthExperienceProps) {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -52,14 +51,12 @@ export function AuthExperience({ onAuthenticated, healthStatus }: AuthExperience
         }
         setFieldErrors(mapped);
       } else {
-        setErrorMessage("Unable to reach the TaskFlow API. Please try again.");
+        setErrorMessage("Unable to reach TaskFlow right now. Please try again.");
       }
     } finally {
       setSubmitting(false);
     }
   }
-
-  const dbConnected = healthStatus?.ok && healthStatus.data?.database === "connected";
 
   return (
     <div className="landing-shell">
@@ -75,15 +72,18 @@ export function AuthExperience({ onAuthenticated, healthStatus }: AuthExperience
         </a>
 
         <nav className="landing-nav-links" aria-label="Primary">
-          <a href="#features">Workflow</a>
-          <a href="#architecture">Architecture</a>
+          <a href="#features">Features</a>
+          <a href="#workflow">How It Works</a>
           <a href="#auth-panel">Sign In</a>
         </nav>
 
-        <div className="health-pill" title="Live API and PostgreSQL readiness">
-          <span className={`status-dot ${dbConnected ? "status-dot--ok" : "status-dot--warn"}`} />
-          <span>{dbConnected ? "API & Neon Ready" : "Checking API"}</span>
-        </div>
+        <a
+          href="#auth-panel"
+          className="btn-ghost"
+          onClick={() => switchMode("register")}
+        >
+          Get Started
+        </a>
       </header>
 
       <main id="top" className="landing-main">
@@ -91,7 +91,7 @@ export function AuthExperience({ onAuthenticated, healthStatus }: AuthExperience
           <div className="hero-copy">
             <div className="hero-eyebrow hero-enter">
               <span className="eyebrow-dot" />
-              <span>Full-Stack PostgreSQL Kanban Workspace</span>
+              <span>Personal Kanban &amp; Focus Workspace</span>
             </div>
 
             <h1 className="hero-title hero-enter hero-enter--delay-1">
@@ -99,22 +99,22 @@ export function AuthExperience({ onAuthenticated, healthStatus }: AuthExperience
             </h1>
 
             <p className="hero-subtitle hero-enter hero-enter--delay-2">
-              TaskFlow pairs a dark, distraction-free Kanban workspace with real PostgreSQL
-              persistence, salted session security, and strict per-user task isolation.
+              TaskFlow gives you a calm, dark workspace to plan your day, prioritize what matters,
+              and track every task from start to finish.
             </p>
 
             <div className="hero-preview-bento hero-enter hero-enter--delay-3" aria-hidden="true">
               <div className="preview-stat">
-                <span className="preview-stat-label">Workflow Columns</span>
+                <span className="preview-stat-label">Visual Board</span>
                 <span className="preview-stat-value">To Do · Active · Done</span>
               </div>
               <div className="preview-stat">
-                <span className="preview-stat-label">Session Security</span>
-                <span className="preview-stat-value">HttpOnly · scrypt</span>
+                <span className="preview-stat-label">Privacy First</span>
+                <span className="preview-stat-value">Your Own Private Space</span>
               </div>
               <div className="preview-stat">
-                <span className="preview-stat-label">Data Layer</span>
-                <span className="preview-stat-value">Neon PostgreSQL</span>
+                <span className="preview-stat-label">Always Synced</span>
+                <span className="preview-stat-value">Saved Automatically</span>
               </div>
             </div>
           </div>
@@ -142,11 +142,11 @@ export function AuthExperience({ onAuthenticated, healthStatus }: AuthExperience
             </div>
 
             <div className="auth-card-header">
-              <h2>{mode === "login" ? "Welcome back" : "Start your workspace"}</h2>
+              <h2>{mode === "login" ? "Welcome back" : "Create your workspace"}</h2>
               <p>
                 {mode === "login"
-                  ? "Sign in with your TaskFlow account to access your private board."
-                  : "Create an account backed by PostgreSQL and encrypted sessions."}
+                  ? "Sign in to pick up right where you left off."
+                  : "Set up your personal account in seconds."}
               </p>
             </div>
 
@@ -222,11 +222,11 @@ export function AuthExperience({ onAuthenticated, healthStatus }: AuthExperience
         <section id="features" className="landing-section">
           <Reveal direction="up">
             <div className="section-heading">
-              <span className="section-tag">Core Capabilities</span>
-              <h2>Engineered for real-world task execution</h2>
+              <span className="section-tag">Why TaskFlow</span>
+              <h2>Everything you need to stay on top of your day</h2>
               <p>
-                Every interaction in the interface maps directly to validated REST endpoints and
-                PostgreSQL constraints.
+                Designed to keep your priorities front and center without distracting menus or
+                unnecessary complexity.
               </p>
             </div>
           </Reveal>
@@ -239,8 +239,8 @@ export function AuthExperience({ onAuthenticated, healthStatus }: AuthExperience
                 </div>
                 <h3>Three-Stage Kanban Flow</h3>
                 <p>
-                  Move work cleanly across <strong>To Do</strong>, <strong>In Progress</strong>,
-                  and <strong>Completed</strong> with priority tags and target due dates.
+                  Move tasks effortlessly across <strong>To Do</strong>,{" "}
+                  <strong>In Progress</strong>, and <strong>Completed</strong> with one click.
                 </p>
               </article>
             </Reveal>
@@ -250,10 +250,10 @@ export function AuthExperience({ onAuthenticated, healthStatus }: AuthExperience
                 <div className="bento-icon">
                   <ShieldIcon size={20} />
                 </div>
-                <h3>Strict Ownership &amp; Sessions</h3>
+                <h3>Private &amp; Secure by Default</h3>
                 <p>
-                  Passwords are hashed with salted <code>scrypt</code>, sessions live in{" "}
-                  <code>HttpOnly</code> cookies, and every query is scoped to your user ID.
+                  Your account and tasks stay strictly private to you, protected by encrypted
+                  sessions and personal access control.
                 </p>
               </article>
             </Reveal>
@@ -261,40 +261,40 @@ export function AuthExperience({ onAuthenticated, healthStatus }: AuthExperience
             <Reveal direction="up" delayMs={220}>
               <article className="bento-card glass-panel">
                 <div className="bento-icon">
-                  <DatabaseIcon size={20} />
+                  <CalendarIcon size={20} />
                 </div>
-                <h3>Neon PostgreSQL Persistence</h3>
+                <h3>Priorities &amp; Due Dates</h3>
                 <p>
-                  Versioned SQL migrations, relational foreign keys, and live{" "}
-                  <code>/health/ready</code> checks ensure reliable data integrity.
+                  Highlight high-priority items in your watchlist, set target dates, and track your
+                  completion progress in real time.
                 </p>
               </article>
             </Reveal>
           </div>
         </section>
 
-        <section id="architecture" className="landing-section">
+        <section id="workflow" className="landing-section">
           <Reveal direction="scale">
             <div className="architecture-strip glass-panel">
               <div className="architecture-strip-header">
-                <span className="section-tag">Request Lifecycle</span>
-                <h2>How every action stays verified end to end</h2>
+                <span className="section-tag">Simple Workflow</span>
+                <h2>From idea to done in three calm steps</h2>
               </div>
               <div className="flow-steps">
                 <div className="flow-step">
                   <span className="flow-num">01</span>
-                  <h4>React 19 Client</h4>
-                  <p>Optimistic UX with inline Zod-aligned validation feedback.</p>
+                  <h4>Capture Tasks</h4>
+                  <p>Add titles, notes, priority levels, and due dates in seconds.</p>
                 </div>
                 <div className="flow-step">
                   <span className="flow-num">02</span>
-                  <h4>Express + Cookie Guard</h4>
-                  <p>SHA-256 session lookup verifies your identity on every call.</p>
+                  <h4>Focus on High Priority</h4>
+                  <p>Filter by status or search instantly to find what needs attention today.</p>
                 </div>
                 <div className="flow-step">
                   <span className="flow-num">03</span>
-                  <h4>Parameterized SQL</h4>
-                  <p>PostgreSQL enforces status, priority, and user ownership rules.</p>
+                  <h4>Track Completion</h4>
+                  <p>Watch your progress bar climb as tasks move into Completed.</p>
                 </div>
               </div>
             </div>
@@ -303,8 +303,8 @@ export function AuthExperience({ onAuthenticated, healthStatus }: AuthExperience
       </main>
 
       <footer className="landing-footer">
-        <span>TaskFlow — Stage 4 Web Workspace</span>
-        <span>Built with React 19, Express, TypeScript &amp; Neon PostgreSQL</span>
+        <span>TaskFlow — Focus-Driven Task Management</span>
+        <span>Plan clearly. Execute calmly.</span>
       </footer>
     </div>
   );

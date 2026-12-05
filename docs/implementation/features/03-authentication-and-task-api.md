@@ -16,7 +16,7 @@ Stage 2 created the `users`, `sessions`, and `tasks` tables in PostgreSQL, but t
 - **Auth Repository, Middleware, & Routes:**
   - [auth.types.ts](../../../app/api/src/modules/auth/auth.types.ts) & [auth.repository.ts](../../../app/api/src/modules/auth/auth.repository.ts)
   - [auth.middleware.ts](../../../app/api/src/modules/auth/auth.middleware.ts) (`createRequireAuth`, `taskflow_session` cookie)
-  - [auth.routes.ts](../../../app/api/src/modules/auth/auth.routes.ts) (`POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`)
+  - [auth.routes.ts](../../../app/api/src/modules/auth/auth.routes.ts) (`POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, `PATCH /api/auth/me`)
 - **Task Repository & CRUD Routes:**
   - [tasks.types.ts](../../../app/api/src/modules/tasks/tasks.types.ts) & [tasks.repository.ts](../../../app/api/src/modules/tasks/tasks.repository.ts)
   - [tasks.routes.ts](../../../app/api/src/modules/tasks/tasks.routes.ts) (`GET /api/tasks`, `POST /api/tasks`, `PATCH /api/tasks/:id`, `DELETE /api/tasks/:id`)

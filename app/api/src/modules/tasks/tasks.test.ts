@@ -49,6 +49,13 @@ function createInMemoryRepos(): { authRepo: AuthRepository; tasksRepo: TasksRepo
     async deleteSessionByTokenHash(tokenHash) {
       sessions.delete(tokenHash);
     },
+    async updateUserName(userId, name) {
+      const existing = usersById.get(userId);
+      if (!existing) return null;
+      existing.name = name;
+      const { passwordHash: _omitted, ...publicUser } = existing;
+      return publicUser;
+    },
   };
 
   const tasksRepo: TasksRepository = {

@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ApiClientError, tasksApi } from "../../services/apiClient";
-import type {
+import {
   CreateTaskPayload,
-  HealthReadyResponse,
   TaskPriority,
   TaskRecord,
   TaskStatus,
@@ -22,11 +21,12 @@ import {
   SearchIcon,
   TrashIcon,
 } from "../../components/Icons";
+import { ProfileModal } from "../auth/ProfileModal";
 import { TaskModal } from "./TaskModal";
 
 interface DashboardWorkspaceProps {
   user: User;
-  healthStatus: { ok: boolean; data: HealthReadyResponse | null } | null;
+  onUserUpdated: (user: User) => void;
   onLogout: () => Promise<void>;
 }
 
@@ -47,7 +47,7 @@ const PRIORITY_LABELS: Record<TaskPriority, string> = {
 
 export function DashboardWorkspace({
   user,
-  healthStatus,
+  onUserUpdated,
   onLogout,
 }: DashboardWorkspaceProps) {
   const [tasks, setTasks] = useState<TaskRecord[]>([]);
@@ -59,6 +59,7 @@ export function DashboardWorkspace({
   const [searchQuery, setSearchQuery] = useState("");
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<TaskRecord | null>(null);
   const [defaultModalStatus, setDefaultModalStatus] = useState<TaskStatus>("todo");
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -178,7 +179,6 @@ export function DashboardWorkspace({
 
   const displayName = user.name.trim() || user.email.split("@")[0];
   const avatarLetter = displayName.charAt(0).toUpperCase();
-  const dbConnected = healthStatus?.ok && healthStatus.data?.database === "connected";
 
   const visibleColumns =
     statusFilter === "all"
@@ -225,19 +225,17 @@ export function DashboardWorkspace({
         </nav>
 
         <div className="sidebar-footer">
-          <div className="sidebar-health-card">
+          <button
+            type="button"
+            className="sidebar-health-card sidebar-profile-btn"
+            onClick={() => setProfileOpen(true)}
+          >
             <div className="sidebar-health-row">
-              <span className={`status-dot ${dbConnected ? "status-dot--ok" : "status-dot--warn"}`} />
-              <span className="sidebar-health-title">
-                {dbConnected ? "Neon Connected" : "API Status"}
-              </span>
+              <EditIcon size={14} />
+              <span className="sidebar-health-title">Edit Profile</span>
             </div>
-            <span className="sidebar-health-meta">
-              {dbConnected && healthStatus?.data?.latencyMs !== undefined
-                ? `PostgreSQL · ${healthStatus.data.latencyMs}ms`
-                : "Readiness probe active"}
-            </span>
-          </div>
+            <span className="sidebar-health-meta">{displayName}</span>
+          </button>
         </div>
       </aside>
 
@@ -251,7 +249,12 @@ export function DashboardWorkspace({
           </div>
 
           <div className="topbar-actions">
-            <div className="user-pill" title={user.email}>
+            <button
+              type="button"
+              className="user-pill user-pill--btn"
+              onClick={() => setProfileOpen(true)}
+              title="Edit your profile"
+            >
               <span className="user-avatar" aria-hidden="true">
                 {avatarLetter}
               </span>
@@ -259,7 +262,8 @@ export function DashboardWorkspace({
                 <span className="user-pill-name">{displayName}</span>
                 <span className="user-pill-email">{user.email}</span>
               </div>
-            </div>
+              <EditIcon size={13} className="user-pill-edit" />
+            </button>
 
             <button
               type="button"
@@ -376,7 +380,7 @@ export function DashboardWorkspace({
             <section className="bento-quad-card glass-panel" aria-label="Status breakdown">
               <div className="bento-card-head">
                 <span className="bento-card-label">Status Breakdown</span>
-                <span className="bento-chip">Live DB</span>
+                <span className="bento-chip">Summary</span>
               </div>
               <div className="quad-grid">
                 <div className="quad-tile">
@@ -548,6 +552,13 @@ export function DashboardWorkspace({
         defaultStatus={defaultModalStatus}
         onClose={() => setModalOpen(false)}
         onSubmit={handleSaveTask}
+      />
+
+      <ProfileModal
+        open={profileOpen}
+        user={user}
+        onClose={() => setProfileOpen(false)}
+        onUpdated={onUserUpdated}
       />
     </div>
   );

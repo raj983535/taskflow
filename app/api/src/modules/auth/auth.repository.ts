@@ -109,5 +109,18 @@ export function createPgAuthRepository(poolGetter: () => Pool | null = getPool):
       const pool = requirePool();
       await pool.query(`DELETE FROM sessions WHERE token_hash = $1`, [tokenHash]);
     },
+
+    async updateUserName(userId: string, name: string): Promise<PublicUser | null> {
+      const pool = requirePool();
+      const result = await pool.query<Omit<UserRow, "password_hash">>(
+        `UPDATE users
+         SET name = $1, updated_at = NOW()
+         WHERE id = $2
+         RETURNING id, email, name, created_at`,
+        [name, userId]
+      );
+      const row = result.rows[0];
+      return row ? mapPublicUser(row) : null;
+    },
   };
 }

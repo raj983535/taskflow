@@ -53,6 +53,15 @@ function createInMemoryAuthRepo(): AuthRepository {
     async deleteSessionByTokenHash(tokenHash: string) {
       sessions.delete(tokenHash);
     },
+    async updateUserName(userId: string, name: string): Promise<PublicUser | null> {
+      const existing = usersById.get(userId);
+      if (!existing) {
+        return null;
+      }
+      existing.name = name;
+      const { passwordHash: _omitted, ...publicUser } = existing;
+      return publicUser;
+    },
   };
 }
 
@@ -185,6 +194,16 @@ describe("Auth HTTP Endpoints (/api/auth)", () => {
       headers: { Cookie: loginCookie },
     });
     assert.equal(meAfterLogin.status, 200);
+
+    // 8. Update profile name via PATCH /api/auth/me
+    const patchProfile = await fetch(`${baseUrl}/api/auth/me`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Cookie: loginCookie },
+      body: JSON.stringify({ name: "Alice Updated" }),
+    });
+    assert.equal(patchProfile.status, 200);
+    const updatedProfileData = (await patchProfile.json()) as { user: PublicUser };
+    assert.equal(updatedProfileData.user.name, "Alice Updated");
   });
 
   test("register rejects invalid input with 400 and field details", async () => {

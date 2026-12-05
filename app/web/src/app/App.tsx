@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { authApi, healthApi } from "../services/apiClient";
-import type { HealthReadyResponse, User } from "../types/api";
+import { authApi } from "../services/apiClient";
+import type { User } from "../types/api";
 import { AuthExperience } from "../features/auth/AuthExperience";
 import { DashboardWorkspace } from "../features/tasks/DashboardWorkspace";
 import { BrandMarkIcon } from "../components/Icons";
@@ -8,37 +8,25 @@ import { BrandMarkIcon } from "../components/Icons";
 export function App() {
   const [user, setUser] = useState<User | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
-  const [healthStatus, setHealthStatus] = useState<{
-    ok: boolean;
-    data: HealthReadyResponse | null;
-  } | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
 
     async function bootstrap() {
-      const [meResult, readyResult] = await Promise.allSettled([
-        authApi.me(controller.signal),
-        healthApi.ready(controller.signal),
-      ]);
-
-      if (controller.signal.aborted) {
-        return;
+      try {
+        const { user: currentUser } = await authApi.me(controller.signal);
+        if (!controller.signal.aborted) {
+          setUser(currentUser);
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setUser(null);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setCheckingSession(false);
+        }
       }
-
-      if (meResult.status === "fulfilled") {
-        setUser(meResult.value.user);
-      } else {
-        setUser(null);
-      }
-
-      if (readyResult.status === "fulfilled") {
-        setHealthStatus(readyResult.value);
-      } else {
-        setHealthStatus({ ok: false, data: null });
-      }
-
-      setCheckingSession(false);
     }
 
     bootstrap();
@@ -60,20 +48,20 @@ export function App() {
           <span className="brand-icon-wrap brand-icon-wrap--pulse">
             <BrandMarkIcon size={24} />
           </span>
-          <p>Loading TaskFlow workspace...</p>
+          <p>Loading TaskFlow...</p>
         </div>
       </div>
     );
   }
 
   if (!user) {
-    return <AuthExperience onAuthenticated={setUser} healthStatus={healthStatus} />;
+    return <AuthExperience onAuthenticated={setUser} />;
   }
 
   return (
     <DashboardWorkspace
       user={user}
-      healthStatus={healthStatus}
+      onUserUpdated={setUser}
       onLogout={handleLogout}
     />
   );

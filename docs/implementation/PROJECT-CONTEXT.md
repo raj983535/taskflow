@@ -50,7 +50,7 @@ Do not quietly substitute other frameworks, databases, or cloud providers withou
   - PostgreSQL connection pool (`pg.Pool`) with Neon TLS verification (`app/api/src/db/pool.ts`) and graceful `closePool()` shutdown in `server.ts`.
   - Transactional SQL migration runner (`app/api/src/db/migrate.ts`) tracking applied migrations in `schema_migrations`.
   - Modular health endpoints: `/health/live` (process liveness probe) and `/health/ready` (live PostgreSQL `SELECT 1` readiness probe returning `200` or `503`).
-  - **Authentication & Authorization (`app/api/src/modules/auth/`):** `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, `createRequireAuth` middleware, `scrypt` password hashing, and SHA-256 `HttpOnly` session cookies.
+  - **Authentication & Authorization (`app/api/src/modules/auth/`):** `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, `PATCH /api/auth/me`, `createRequireAuth` middleware, `scrypt` password hashing, and SHA-256 `HttpOnly` session cookies.
   - **Task CRUD (`app/api/src/modules/tasks/`):** `GET /api/tasks`, `POST /api/tasks`, `PATCH /api/tasks/:id`, `DELETE /api/tasks/:id` with Zod validation and SQL-level `user_id` ownership isolation.
   - Automated test suite using `node:test` covering configuration validation, pool/migration logic, auth crypto & flows, task CRUD & ownership isolation, health probes, 404 handling, and security headers (37 passing tests).
 - **Database Schema (`database/migrations/`, Stage 2):**
@@ -60,7 +60,7 @@ Do not quietly substitute other frameworks, databases, or cloud providers withou
   - React 19 + TypeScript browser application bundled with Vite (`36` modules).
   - Dark obsidian + lavender-plum Bento UI (`app/web/src/styles/index.css`) with custom `IntersectionObserver` Scroll-On Animations (`useScrollReveal`, `Reveal`), `:focus-visible`, and `prefers-reduced-motion`.
   - Complete authentication experience (`AuthExperience.tsx`) wired to `/api/auth/register` and `/api/auth/login` with inline Zod error mapping.
-  - Interactive Bento dashboard & 3-column Kanban board (`DashboardWorkspace.tsx`, `TaskModal.tsx`) wired to `/api/tasks/*` with search, status filtering, priority watchlist, quick status moves, and two-step delete confirmation.
+  - Interactive Bento dashboard, clickable `ProfileModal` (`PATCH /api/auth/me`), and 3-column Kanban board (`DashboardWorkspace.tsx`, `TaskModal.tsx`) wired to `/api/tasks/*` with search, status filtering, priority watchlist, quick status moves, and two-step delete confirmation.
 - **Documentation:** Root `README.md`, `folderstructure.md`, [Stage 1 Guide](architecture/01-workspace-and-application-foundation.md), [Stage 2 Guide](architecture/02-database-and-persistence.md), [Stage 3 Guide](features/03-authentication-and-task-api.md), [Stage 4 Guide](features/04-frontend-kanban-experience.md), ADR 0001, ADR 0002, ADR 0003, and ADR 0004.
 
 ### Pending Implementation (Upcoming Stages):
