@@ -2,6 +2,10 @@
 
 This folder explains what users can do in TaskFlow and how each feature works through the application.
 
+## Implemented Feature Guides
+
+- **[Stage 3: Authentication, Authorization, and Core Task CRUD API](03-authentication-and-task-api.md)**: Multi-user registration, login, logout, `HttpOnly` session cookies, `scrypt` password hashing, and ownership-enforced `/api/tasks` endpoints.
+
 ## What belongs here
 
 A feature guide is needed when a meaningful user journey or business rule is added or changed. Examples include creating a task, editing or completing a task, filtering a task list, managing task ownership, or changing access rules, when those features are actually agreed and implemented.

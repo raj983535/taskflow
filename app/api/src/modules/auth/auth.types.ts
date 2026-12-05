@@ -1,0 +1,30 @@
+import type { Request } from "express";
+
+export interface PublicUser {
+  id: string;
+  email: string;
+  name: string;
+  createdAt: string;
+}
+
+export interface StoredUser extends PublicUser {
+  passwordHash: string;
+}
+
+export interface SessionUserResult {
+  sessionId: string;
+  user: PublicUser;
+}
+
+export interface AuthenticatedRequest extends Request {
+  user?: PublicUser;
+  sessionId?: string;
+}
+
+export interface AuthRepository {
+  findUserByEmail(email: string): Promise<StoredUser | null>;
+  createUser(input: { email: string; passwordHash: string; name: string }): Promise<PublicUser>;
+  createSession(input: { userId: string; tokenHash: string; expiresAt: Date }): Promise<string>;
+  findActiveSessionUser(tokenHash: string): Promise<SessionUserResult | null>;
+  deleteSessionByTokenHash(tokenHash: string): Promise<void>;
+}

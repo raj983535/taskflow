@@ -1,7 +1,7 @@
 # TaskFlow project context for coding agents
 
 **Last reviewed:** 2026-12-05  
-**Current state:** Stage 2 PostgreSQL and Data Persistence (Implemented & Verified)  
+**Current state:** Stage 3 Authentication, Authorization, and Core Task CRUD API (Implemented & Verified)  
 **Purpose:** Give a human or AI coding agent complete, accurate context to begin work safely without relying on a private chat history.
 
 ---
@@ -40,17 +40,19 @@ Do not quietly substitute other frameworks, databases, or cloud providers withou
 
 ---
 
-## 4. Current repository state (Stage 2 Complete)
+## 4. Current repository state (Stage 3 Complete)
 
 ### Implemented and Verified:
 - **Workspace Monorepo (Stage 1):** Root `package.json` with npm workspaces (`app/api`, `app/web`).
-- **Backend API (`app/api`, Stages 1–2):**
-  - Express application with Helmet, CORS restricted to validated frontend origin, JSON body parser, and foundation cookie-parser.
+- **Backend API (`app/api`, Stages 1–3):**
+  - Express application with Helmet, CORS restricted to validated frontend origin, JSON body parser, and `cookie-parser`.
   - Validated runtime configuration with Zod (`PORT`, `FRONTEND_ORIGIN`, `DATABASE_URL`).
   - PostgreSQL connection pool (`pg.Pool`) with Neon TLS verification (`app/api/src/db/pool.ts`) and graceful `closePool()` shutdown in `server.ts`.
   - Transactional SQL migration runner (`app/api/src/db/migrate.ts`) tracking applied migrations in `schema_migrations`.
   - Modular health endpoints: `/health/live` (process liveness probe) and `/health/ready` (live PostgreSQL `SELECT 1` readiness probe returning `200` or `503`).
-  - Automated test suite using `node:test` covering configuration validation, pool/migration logic, route responses, dependency readiness checks, 404 handling, and security headers (30 passing tests).
+  - **Authentication & Authorization (`app/api/src/modules/auth/`):** `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, `createRequireAuth` middleware, `scrypt` password hashing, and SHA-256 `HttpOnly` session cookies.
+  - **Task CRUD (`app/api/src/modules/tasks/`):** `GET /api/tasks`, `POST /api/tasks`, `PATCH /api/tasks/:id`, `DELETE /api/tasks/:id` with Zod validation and SQL-level `user_id` ownership isolation.
+  - Automated test suite using `node:test` covering configuration validation, pool/migration logic, auth crypto & flows, task CRUD & ownership isolation, health probes, 404 handling, and security headers (37 passing tests).
 - **Database Schema (`database/migrations/`, Stage 2):**
   - `001_create_users_table.sql`, `002_create_sessions_table.sql`, `003_create_tasks_table.sql` applied and verified against Neon PostgreSQL.
 - **Early CI (Stage 2):** `.github/workflows/ci.yml` running typechecks, API tests, and workspace builds on `main`.
@@ -58,11 +60,10 @@ Do not quietly substitute other frameworks, databases, or cloud providers withou
   - React 19 + TypeScript browser application bundled with Vite.
   - Responsive, accessible CSS design system (<3 KB) supporting `:focus-visible` and `prefers-reduced-motion`.
   - Application dashboard component (`App.tsx`) with live API connection check, accessible live region (`aria-live="polite"`), and local Vite development proxy (`/health` and `/api` -> `http://localhost:5000`).
-- **Documentation:** Root `README.md`, `folderstructure.md`, [Stage 1 Guide](architecture/01-workspace-and-application-foundation.md), [Stage 2 Guide](architecture/02-database-and-persistence.md), ADR 0001, ADR 0002, and ADR 0003.
+- **Documentation:** Root `README.md`, `folderstructure.md`, [Stage 1 Guide](architecture/01-workspace-and-application-foundation.md), [Stage 2 Guide](architecture/02-database-and-persistence.md), [Stage 3 Guide](features/03-authentication-and-task-api.md), ADR 0001, ADR 0002, ADR 0003, and ADR 0004.
 
 ### Pending Implementation (Upcoming Stages):
-- **Stage 3:** Task CRUD endpoints, Zod request schemas, and server-side session authentication.
-- **Stage 4:** Interactive React Kanban board (Todo, In Progress, Completed).
+- **Stage 4:** Interactive React Kanban board (Todo, In Progress, Completed) and authentication UI.
 - **Stage 5:** Docker multi-stage builds and Docker Compose orchestration.
 - **Stage 6:** GitHub Actions CI/CD workflows for automated linting, testing, and builds.
 - **Stages 7–11:** AWS deployment, monitoring, scaling, Kubernetes, and Terraform.
