@@ -1,6 +1,12 @@
 import type { Pool } from "pg";
 import { getPool } from "../../db/pool.js";
-import type { AuthRepository, PublicUser, SessionUserResult, StoredUser } from "./auth.types.js";
+import type {
+  AuthRepository,
+  PublicUser,
+  SessionUserResult,
+  StoredUser,
+  UserRole,
+} from "./auth.types.js";
 
 export class DatabaseNotConfiguredError extends Error {
   constructor() {
@@ -14,6 +20,7 @@ interface UserRow {
   email: string;
   password_hash: string;
   name: string;
+  role: UserRole;
   created_at: Date;
 }
 
@@ -22,14 +29,18 @@ interface SessionUserRow {
   id: string;
   email: string;
   name: string;
+  role: UserRole;
   created_at: Date;
 }
 
-function mapPublicUser(row: Pick<UserRow, "id" | "email" | "name" | "created_at">): PublicUser {
+function mapPublicUser(
+  row: Pick<UserRow, "id" | "email" | "name" | "role" | "created_at">
+): PublicUser {
   return {
     id: row.id,
     email: row.email,
     name: row.name,
+    role: row.role,
     createdAt: row.created_at.toISOString(),
   };
 }
@@ -47,7 +58,7 @@ export function createPgAuthRepository(poolGetter: () => Pool | null = getPool):
     async findUserByEmail(email: string): Promise<StoredUser | null> {
       const pool = requirePool();
       const result = await pool.query<UserRow>(
-        `SELECT id, email, password_hash, name, created_at
+        `SELECT id, email, password_hash, name, role, created_at
          FROM users
          WHERE email = $1
          LIMIT 1`,
@@ -66,10 +77,10 @@ export function createPgAuthRepository(poolGetter: () => Pool | null = getPool):
     async createUser(input): Promise<PublicUser> {
       const pool = requirePool();
       const result = await pool.query<Omit<UserRow, "password_hash">>(
-        `INSERT INTO users (email, password_hash, name)
-         VALUES ($1, $2, $3)
-         RETURNING id, email, name, created_at`,
-        [input.email, input.passwordHash, input.name]
+        `INSERT INTO users (email, password_hash, name, role)
+         VALUES ($1, $2, $3, $4)
+         RETURNING id, email, name, role, created_at`,
+        [input.email, input.passwordHash, input.name, input.role]
       );
       return mapPublicUser(result.rows[0]);
     },
@@ -88,7 +99,7 @@ export function createPgAuthRepository(poolGetter: () => Pool | null = getPool):
     async findActiveSessionUser(tokenHash: string): Promise<SessionUserResult | null> {
       const pool = requirePool();
       const result = await pool.query<SessionUserRow>(
-        `SELECT s.id AS session_id, u.id, u.email, u.name, u.created_at
+        `SELECT s.id AS session_id, u.id, u.email, u.name, u.role, u.created_at
          FROM sessions s
          INNER JOIN users u ON u.id = s.user_id
          WHERE s.token_hash = $1 AND s.expires_at > NOW()
@@ -116,7 +127,7 @@ export function createPgAuthRepository(poolGetter: () => Pool | null = getPool):
         `UPDATE users
          SET name = $1, updated_at = NOW()
          WHERE id = $2
-         RETURNING id, email, name, created_at`,
+         RETURNING id, email, name, role, created_at`,
         [name, userId]
       );
       const row = result.rows[0];

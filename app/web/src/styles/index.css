@@ -1406,11 +1406,85 @@ a {
   margin-top: 0.5rem;
 }
 
+/* ---------- Admin Panel ---------- */
+
+.admin-panel {
+  padding: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.admin-heading {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.admin-subheading {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.admin-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
+
+.admin-users-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.admin-user-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-tile);
+  border: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.admin-user-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.admin-user-name {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.admin-user-email {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.admin-user-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.admin-task-count {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- Responsive Breakpoints ---------- */
 
 @media (max-width: 1120px) {
   .workspace-shell {
     grid-template-columns: 1fr;
+    padding: 0.9rem;
   }
 
   .sidebar {
@@ -1421,6 +1495,7 @@ a {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 0.75rem;
+    padding: 0.9rem 1rem;
   }
 
   .sidebar-brand {
@@ -1430,10 +1505,12 @@ a {
   .sidebar-nav {
     flex-direction: row;
     flex: initial;
+    flex-wrap: wrap;
   }
 
   .sidebar-link {
     width: auto;
+    padding: 0.52rem 0.8rem;
   }
 
   .sidebar-footer {
@@ -1444,6 +1521,10 @@ a {
   .bento-overview-grid {
     grid-template-columns: 1fr 1fr;
   }
+
+  .admin-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (max-width: 900px) {
@@ -1452,6 +1533,11 @@ a {
   .flow-steps,
   .kanban-grid {
     grid-template-columns: 1fr;
+  }
+
+  .hero-grid {
+    min-height: auto;
+    padding-top: 1rem;
   }
 
   .hero-preview-bento {
@@ -1464,17 +1550,91 @@ a {
 }
 
 @media (max-width: 640px) {
+  .landing-nav {
+    padding: 0.85rem 1rem;
+  }
+
+  .landing-main {
+    padding: 1.25rem 1rem 2.5rem;
+  }
+
+  .auth-card {
+    padding: 1.25rem;
+  }
+
   .bento-overview-grid,
-  .form-row-3 {
+  .form-row-3,
+  .admin-stats-grid {
     grid-template-columns: 1fr;
+  }
+
+  .topbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .topbar-actions {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .user-pill {
+    flex: 1;
+    min-width: 0;
   }
 
   .user-pill-email {
     display: none;
   }
 
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pill-filter-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .pill-filter-group .pill-tab {
+    flex: 1;
+    text-align: center;
+    padding: 0.42rem 0.5rem;
+    font-size: 0.78rem;
+  }
+
+  .toolbar-right {
+    width: 100%;
+  }
+
+  .search-pill {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .search-pill input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .sidebar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sidebar-nav {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .sidebar-footer {
+    display: none;
+  }
+
   .landing-footer {
     flex-direction: column;
+    padding: 1.25rem 1rem;
   }
 }
 

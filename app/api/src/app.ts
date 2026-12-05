@@ -10,10 +10,14 @@ import type { AuthRepository } from "./modules/auth/auth.types.js";
 import { createTasksRouter } from "./modules/tasks/tasks.routes.js";
 import { createPgTasksRepository } from "./modules/tasks/tasks.repository.js";
 import type { TasksRepository } from "./modules/tasks/tasks.types.js";
+import { createAdminRouter } from "./modules/admin/admin.routes.js";
+import { createPgAdminRepository } from "./modules/admin/admin.repository.js";
+import type { AdminRepository } from "./modules/admin/admin.types.js";
 
 export interface AppDependencies {
   authRepo?: AuthRepository;
   tasksRepo?: TasksRepository;
+  adminRepo?: AdminRepository;
 }
 
 /**
@@ -23,6 +27,7 @@ export function createApp(deps: AppDependencies = {}): Express {
   const application = express();
   const authRepo = deps.authRepo ?? createPgAuthRepository();
   const tasksRepo = deps.tasksRepo ?? createPgTasksRepository();
+  const adminRepo = deps.adminRepo ?? createPgAdminRepository();
 
   // Security baseline: disable X-Powered-By and apply Helmet headers
   application.disable("x-powered-by");
@@ -45,9 +50,10 @@ export function createApp(deps: AppDependencies = {}): Express {
   // Mount Health Check Probes
   application.use("/health", healthRouter);
 
-  // Mount Stage 3 Auth & Task API routes
+  // Mount Stage 3/4 Auth, Task, and Admin API routes
   application.use("/api/auth", createAuthRouter(authRepo));
   application.use("/api/tasks", createTasksRouter(tasksRepo, authRepo));
+  application.use("/api/admin", createAdminRouter(adminRepo, authRepo));
 
   // Root informational endpoint describing available API endpoints
   application.get("/", (_req: Request, res: Response) => {

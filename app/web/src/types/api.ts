@@ -1,10 +1,12 @@
 export type TaskStatus = "todo" | "in_progress" | "completed";
 export type TaskPriority = "low" | "medium" | "high";
+export type UserRole = "user" | "admin";
 
 export interface User {
   id: string;
   email: string;
   name: string;
+  role: UserRole;
   createdAt: string;
 }
 
@@ -52,4 +54,26 @@ export interface HealthReadyResponse {
   database?: string;
   latencyMs?: number;
   timestamp: string;
+}
+
+export interface AdminUserSummary {
+  id: string;
+  email: string;
+  name: string;
+  role: UserRole;
+  createdAt: string;
+  taskCount: number;
+}
+
+export interface AdminOverviewStats {
+  totalUsers: number;
+  totalTasks: number;
+  todoTasks: number;
+  inProgressTasks: number;
+  completedTasks: number;
+}
+
+export interface AdminOverviewResponse {
+  stats: AdminOverviewStats;
+  users: AdminUserSummary[];
 }

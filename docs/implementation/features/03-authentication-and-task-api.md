@@ -14,14 +14,16 @@ Stage 2 created the `users`, `sessions`, and `tasks` tables in PostgreSQL, but t
 - **Shared Validation Helper:** [app/api/src/shared/validation.ts](../../../app/api/src/shared/validation.ts) (`formatZodError`, `uuidSchema`) returning consistent `{ message, details }` `400` responses.
 - **Auth Cryptography:** [app/api/src/modules/auth/auth.crypto.ts](../../../app/api/src/modules/auth/auth.crypto.ts) (`hashPassword`, `verifyPassword` using `node:crypto` `scrypt` + `timingSafeEqual`; `generateSessionToken`, `hashSessionToken` using `randomBytes` + SHA-256).
 - **Auth Repository, Middleware, & Routes:**
-  - [auth.types.ts](../../../app/api/src/modules/auth/auth.types.ts) & [auth.repository.ts](../../../app/api/src/modules/auth/auth.repository.ts)
-  - [auth.middleware.ts](../../../app/api/src/modules/auth/auth.middleware.ts) (`createRequireAuth`, `taskflow_session` cookie)
+  - [auth.types.ts](../../../app/api/src/modules/auth/auth.types.ts) & [auth.repository.ts](../../../app/api/src/modules/auth/auth.repository.ts) (`DESIGNATED_ADMIN_EMAIL`, `UserRole`)
+  - [auth.middleware.ts](../../../app/api/src/modules/auth/auth.middleware.ts) (`createRequireAuth`, `createRequireAdmin`, `taskflow_session` cookie)
   - [auth.routes.ts](../../../app/api/src/modules/auth/auth.routes.ts) (`POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, `PATCH /api/auth/me`)
+- **Admin RBAC Module (`app/api/src/modules/admin/`):**
+  - [admin.routes.ts](../../../app/api/src/modules/admin/admin.routes.ts) & [admin.repository.ts](../../../app/api/src/modules/admin/admin.repository.ts): `GET /api/admin/overview` guarded by `createRequireAuth` + `createRequireAdmin`, enforcing both `role === 'admin'` in PostgreSQL ([004_add_user_role.sql](../../../database/migrations/004_add_user_role.sql)) and the designated admin email.
 - **Task Repository & CRUD Routes:**
   - [tasks.types.ts](../../../app/api/src/modules/tasks/tasks.types.ts) & [tasks.repository.ts](../../../app/api/src/modules/tasks/tasks.repository.ts)
   - [tasks.routes.ts](../../../app/api/src/modules/tasks/tasks.routes.ts) (`GET /api/tasks`, `POST /api/tasks`, `PATCH /api/tasks/:id`, `DELETE /api/tasks/:id`)
 - **Application Wiring:** Updated [app/api/src/app.ts](../../../app/api/src/app.ts) (`createApp`) to mount `/api/auth` and `/api/tasks`, list them at `GET /`, and return `503` when `DatabaseNotConfiguredError` occurs.
-- **Automated Tests:** Added [auth.test.ts](../../../app/api/src/modules/auth/auth.test.ts) and [tasks.test.ts](../../../app/api/src/modules/tasks/tasks.test.ts) (37 total passing API tests).
+- **Automated Tests:** Added [auth.test.ts](../../../app/api/src/modules/auth/auth.test.ts), [tasks.test.ts](../../../app/api/src/modules/tasks/tasks.test.ts), and [admin.test.ts](../../../app/api/src/modules/admin/admin.test.ts) (40 total passing API tests).
 
 ## 3. Beginner's mental model
 

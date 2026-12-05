@@ -10,7 +10,12 @@ import {
 } from "./auth.crypto.js";
 import { createRequireAuth, SESSION_COOKIE_NAME } from "./auth.middleware.js";
 import { createPgAuthRepository } from "./auth.repository.js";
-import type { AuthRepository, AuthenticatedRequest } from "./auth.types.js";
+import {
+  DESIGNATED_ADMIN_EMAIL,
+  type AuthRepository,
+  type AuthenticatedRequest,
+  type UserRole,
+} from "./auth.types.js";
 
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -83,7 +88,8 @@ export function createAuthRouter(
       }
 
       const passwordHash = await hashPassword(password);
-      const user = await authRepo.createUser({ email, passwordHash, name });
+      const role: UserRole = email === DESIGNATED_ADMIN_EMAIL ? "admin" : "user";
+      const user = await authRepo.createUser({ email, passwordHash, name, role });
 
       const rawToken = generateSessionToken();
       const tokenHash = hashSessionToken(rawToken);

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ApiClientError, tasksApi } from "../../services/apiClient";
-import {
+import { ApiClientError, adminApi, tasksApi } from "../../services/apiClient";
+import type {
+  AdminOverviewResponse,
   CreateTaskPayload,
   TaskPriority,
   TaskRecord,
@@ -19,6 +20,7 @@ import {
   PlusIcon,
   PriorityIcon,
   SearchIcon,
+  ShieldIcon,
   TrashIcon,
 } from "../../components/Icons";
 import { ProfileModal } from "../auth/ProfileModal";
@@ -30,7 +32,7 @@ interface DashboardWorkspaceProps {
   onLogout: () => Promise<void>;
 }
 
-type SidebarView = "overview" | "board" | "priority";
+type SidebarView = "overview" | "board" | "priority" | "admin";
 type StatusFilter = "all" | TaskStatus;
 
 const COLUMNS: Array<{ status: TaskStatus; label: string; accentClass: string }> = [
@@ -64,6 +66,9 @@ export function DashboardWorkspace({
   const [defaultModalStatus, setDefaultModalStatus] = useState<TaskStatus>("todo");
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [busyTaskId, setBusyTaskId] = useState<string | null>(null);
+  const [adminData, setAdminData] = useState<AdminOverviewResponse | null>(null);
+  const [adminLoading, setAdminLoading] = useState(false);
+  const [adminError, setAdminError] = useState<string | null>(null);
 
   const loadTasks = useCallback(async (signal?: AbortSignal) => {
     setLoading(true);
@@ -88,6 +93,35 @@ export function DashboardWorkspace({
     loadTasks(controller.signal);
     return () => controller.abort();
   }, [loadTasks]);
+
+  useEffect(() => {
+    if (sidebarView !== "admin" || user.role !== "admin") {
+      return;
+    }
+    const controller = new AbortController();
+    setAdminLoading(true);
+    setAdminError(null);
+    adminApi
+      .overview(controller.signal)
+      .then((res) => {
+        if (!controller.signal.aborted) {
+          setAdminData(res);
+        }
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) {
+          setAdminError(
+            err instanceof ApiClientError ? err.message : "Failed to load admin overview."
+          );
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setAdminLoading(false);
+        }
+      });
+    return () => controller.abort();
+  }, [sidebarView, user.role]);
 
   const counts = useMemo(() => {
     let todo = 0;
@@ -222,6 +256,17 @@ export function DashboardWorkspace({
             <PriorityIcon size={18} />
             <span>High Priority</span>
           </button>
+
+          {user.role === "admin" && (
+            <button
+              type="button"
+              className={`sidebar-link ${sidebarView === "admin" ? "sidebar-link--active" : ""}`}
+              onClick={() => setSidebarView("admin")}
+            >
+              <ShieldIcon size={18} />
+              <span>Admin</span>
+            </button>
+          )}
         </nav>
 
         <div className="sidebar-footer">
@@ -404,10 +449,80 @@ export function DashboardWorkspace({
           </Reveal>
         )}
 
-        <section
-          className={`kanban-grid ${visibleColumns.length === 1 ? "kanban-grid--single" : ""}`}
-          aria-label="Kanban task board"
-        >
+        {sidebarView === "admin" && user.role === "admin" ? (
+          <section className="admin-panel glass-panel" aria-label="Administrator overview">
+            <div className="bento-card-head">
+              <div>
+                <h2 className="admin-heading">Administrator Overview</h2>
+                <p className="admin-subheading">
+                  Account directory and workspace activity verified by the backend.
+                </p>
+              </div>
+              <span className="bento-chip">Admin Only</span>
+            </div>
+
+            {adminError && (
+              <div className="alert-banner alert-banner--error" role="alert">
+                {adminError}
+              </div>
+            )}
+
+            {adminLoading ? (
+              <div className="skeleton-stack" aria-busy="true">
+                <div className="skeleton-card" />
+                <div className="skeleton-card" />
+              </div>
+            ) : adminData ? (
+              <>
+                <div className="admin-stats-grid">
+                  <div className="quad-tile quad-tile--accent">
+                    <span className="quad-value">{adminData.stats.totalUsers}</span>
+                    <span className="quad-label">Total Users</span>
+                  </div>
+                  <div className="quad-tile">
+                    <span className="quad-value">{adminData.stats.totalTasks}</span>
+                    <span className="quad-label">Total Tasks</span>
+                  </div>
+                  <div className="quad-tile">
+                    <span className="quad-value">{adminData.stats.inProgressTasks}</span>
+                    <span className="quad-label">In Progress</span>
+                  </div>
+                  <div className="quad-tile">
+                    <span className="quad-value">{adminData.stats.completedTasks}</span>
+                    <span className="quad-label">Completed</span>
+                  </div>
+                </div>
+
+                <div className="admin-users-list">
+                  {adminData.users.map((u) => (
+                    <div key={u.id} className="admin-user-row">
+                      <div className="admin-user-info">
+                        <span className="admin-user-name">
+                          {u.name.trim() || u.email.split("@")[0]}
+                        </span>
+                        <span className="admin-user-email">{u.email}</span>
+                      </div>
+                      <div className="admin-user-meta">
+                        <span
+                          className={`priority-badge ${
+                            u.role === "admin" ? "priority-badge--medium" : "priority-badge--low"
+                          }`}
+                        >
+                          {u.role}
+                        </span>
+                        <span className="admin-task-count">{u.taskCount} tasks</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : null}
+          </section>
+        ) : (
+          <section
+            className={`kanban-grid ${visibleColumns.length === 1 ? "kanban-grid--single" : ""}`}
+            aria-label="Kanban task board"
+          >
           {visibleColumns.map((column) => {
             const colTasks = filteredTasks.filter((t) => t.status === column.status);
             return (
@@ -544,6 +659,7 @@ export function DashboardWorkspace({
             );
           })}
         </section>
+        )}
       </div>
 
       <TaskModal

@@ -1,4 +1,5 @@
 import type {
+  AdminOverviewResponse,
   ApiErrorPayload,
   CreateTaskPayload,
   HealthReadyResponse,
@@ -112,5 +113,11 @@ export const healthApi = {
     const res = await fetch("/health/ready", { signal, credentials: "include" });
     const data = (await res.json()) as HealthReadyResponse;
     return { ok: res.ok, data };
+  },
+};
+
+export const adminApi = {
+  overview(signal?: AbortSignal) {
+    return request<AdminOverviewResponse>("/api/admin/overview", { signal });
   },
 };

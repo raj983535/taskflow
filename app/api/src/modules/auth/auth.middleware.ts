@@ -1,6 +1,10 @@
 import type { Response, NextFunction, RequestHandler } from "express";
 import { hashSessionToken } from "./auth.crypto.js";
-import type { AuthRepository, AuthenticatedRequest } from "./auth.types.js";
+import {
+  DESIGNATED_ADMIN_EMAIL,
+  type AuthRepository,
+  type AuthenticatedRequest,
+} from "./auth.types.js";
 
 export const SESSION_COOKIE_NAME = "taskflow_session";
 
@@ -30,5 +34,28 @@ export function createRequireAuth(authRepo: AuthRepository): RequestHandler {
     } catch (err) {
       next(err);
     }
+  };
+}
+
+/**
+ * Middleware that enforces database-backed administrator authorization.
+ * Requires both `role === "admin"` from the database and the designated admin email.
+ */
+export function createRequireAdmin(): RequestHandler {
+  return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    if (!req.user) {
+      res.status(401).json({ message: "Authentication required." });
+      return;
+    }
+
+    if (
+      req.user.role !== "admin" ||
+      req.user.email.toLowerCase() !== DESIGNATED_ADMIN_EMAIL
+    ) {
+      res.status(403).json({ message: "Administrator access required." });
+      return;
+    }
+
+    next();
   };
 }

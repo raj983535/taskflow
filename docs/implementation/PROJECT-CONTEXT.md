@@ -54,13 +54,13 @@ Do not quietly substitute other frameworks, databases, or cloud providers withou
   - **Task CRUD (`app/api/src/modules/tasks/`):** `GET /api/tasks`, `POST /api/tasks`, `PATCH /api/tasks/:id`, `DELETE /api/tasks/:id` with Zod validation and SQL-level `user_id` ownership isolation.
   - Automated test suite using `node:test` covering configuration validation, pool/migration logic, auth crypto & flows, task CRUD & ownership isolation, health probes, 404 handling, and security headers (37 passing tests).
 - **Database Schema (`database/migrations/`, Stage 2):**
-  - `001_create_users_table.sql`, `002_create_sessions_table.sql`, `003_create_tasks_table.sql` applied and verified against Neon PostgreSQL.
+  - `001_create_users_table.sql`, `002_create_sessions_table.sql`, `003_create_tasks_table.sql`, `004_add_user_role.sql` applied and verified against Neon PostgreSQL.
 - **Early CI (Stage 2):** `.github/workflows/ci.yml` running typechecks, API tests, and workspace builds on `main`.
 - **Web Frontend (`app/web`, Stage 4):**
   - React 19 + TypeScript browser application bundled with Vite (`36` modules).
   - Dark obsidian + lavender-plum Bento UI (`app/web/src/styles/index.css`) with custom `IntersectionObserver` Scroll-On Animations (`useScrollReveal`, `Reveal`), `:focus-visible`, and `prefers-reduced-motion`.
   - Complete authentication experience (`AuthExperience.tsx`) wired to `/api/auth/register` and `/api/auth/login` with inline Zod error mapping.
-  - Interactive Bento dashboard, clickable `ProfileModal` (`PATCH /api/auth/me`), and 3-column Kanban board (`DashboardWorkspace.tsx`, `TaskModal.tsx`) wired to `/api/tasks/*` with search, status filtering, priority watchlist, quick status moves, and two-step delete confirmation.
+  - Interactive Bento dashboard, clickable `ProfileModal` (`PATCH /api/auth/me`), backend-gated Admin Overview (`GET /api/admin/overview`), and mobile-responsive 3-column Kanban board (`DashboardWorkspace.tsx`, `TaskModal.tsx`) verified via Chrome DevTools MCP (`390x844` & `1440x900`).
 - **Documentation:** Root `README.md`, `folderstructure.md`, [Stage 1 Guide](architecture/01-workspace-and-application-foundation.md), [Stage 2 Guide](architecture/02-database-and-persistence.md), [Stage 3 Guide](features/03-authentication-and-task-api.md), [Stage 4 Guide](features/04-frontend-kanban-experience.md), ADR 0001, ADR 0002, ADR 0003, and ADR 0004.
 
 ### Pending Implementation (Upcoming Stages):

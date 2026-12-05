@@ -16,11 +16,12 @@ function createInMemoryRepos(): { authRepo: AuthRepository; tasksRepo: TasksRepo
     async findUserByEmail(email) {
       return usersByEmail.get(email) ?? null;
     },
-    async createUser({ email, passwordHash, name }): Promise<PublicUser> {
+    async createUser({ email, passwordHash, name, role }): Promise<PublicUser> {
       const user: StoredUser = {
         id: randomUUID(),
         email,
         name,
+        role,
         passwordHash,
         createdAt: new Date().toISOString(),
       };
