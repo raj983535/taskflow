@@ -1,7 +1,7 @@
 # TaskFlow project context for coding agents
 
-**Last reviewed:** 2026-11-12  
-**Current state:** Stage 1 Application Foundation (Implemented & Verified)  
+**Last reviewed:** 2026-12-05  
+**Current state:** Stage 2 PostgreSQL and Data Persistence (Implemented & Verified)  
 **Purpose:** Give a human or AI coding agent complete, accurate context to begin work safely without relying on a private chat history.
 
 ---
@@ -33,32 +33,34 @@ The repository must serve both a reader who wants to understand the code and a r
 | Backend API | Express + TypeScript | Express 4.21, TypeScript 5.7, Helmet, CORS, Zod | Implemented (Stage 1) |
 | Web Frontend | React + TypeScript | React 19, Vite 6, Plain CSS | Implemented (Stage 1) |
 | Testing Stack | Native Test Runner | `node:test`, `node:assert`, `tsx` | Implemented (Stage 1) |
-| Database | PostgreSQL | Planned `pg` driver + migrations | Open (Stage 2) |
+| Database | PostgreSQL (Neon) | `pg` driver + versioned SQL migrations | Accepted & Implemented (Stage 2, [ADR 0003](decisions/0003-neon-postgresql-and-data-model.md)) |
 | Cloud Path | AWS | VPC, ECS/EC2, RDS | Open (Stage 7+) |
 
 Do not quietly substitute other frameworks, databases, or cloud providers without an explicit proposal and accepted decision record.
 
 ---
 
-## 4. Current repository state (Stage 1 Foundation)
+## 4. Current repository state (Stage 2 Complete)
 
 ### Implemented and Verified:
-- **Workspace Monorepo:** Root `package.json` with npm workspaces (`app/api`, `app/web`).
-- **Backend API (`app/api`):**
+- **Workspace Monorepo (Stage 1):** Root `package.json` with npm workspaces (`app/api`, `app/web`).
+- **Backend API (`app/api`, Stages 1–2):**
   - Express application with Helmet, CORS restricted to validated frontend origin, JSON body parser, and foundation cookie-parser.
-  - Validated runtime configuration with Zod (`PORT` validated as integer between 1–65535, `FRONTEND_ORIGIN` validated as scheme://host[:port]).
-  - Modular health endpoints: `/health/live` (process liveness probe) and `/health/ready` (Stage 1 process readiness probe).
-  - Server entry point with graceful shutdown (`SIGINT`/`SIGTERM`) and forced shutdown timeout fallback.
-  - Automated test suite using `node:test` covering configuration validation, route responses, 404 handling, and security headers (18 passing tests).
-- **Web Frontend (`app/web`):**
+  - Validated runtime configuration with Zod (`PORT`, `FRONTEND_ORIGIN`, `DATABASE_URL`).
+  - PostgreSQL connection pool (`pg.Pool`) with Neon TLS verification (`app/api/src/db/pool.ts`) and graceful `closePool()` shutdown in `server.ts`.
+  - Transactional SQL migration runner (`app/api/src/db/migrate.ts`) tracking applied migrations in `schema_migrations`.
+  - Modular health endpoints: `/health/live` (process liveness probe) and `/health/ready` (live PostgreSQL `SELECT 1` readiness probe returning `200` or `503`).
+  - Automated test suite using `node:test` covering configuration validation, pool/migration logic, route responses, dependency readiness checks, 404 handling, and security headers (30 passing tests).
+- **Database Schema (`database/migrations/`, Stage 2):**
+  - `001_create_users_table.sql`, `002_create_sessions_table.sql`, `003_create_tasks_table.sql` applied and verified against Neon PostgreSQL.
+- **Early CI (Stage 2):** `.github/workflows/ci.yml` running typechecks, API tests, and workspace builds on `main`.
+- **Web Frontend (`app/web`, Stage 1):**
   - React 19 + TypeScript browser application bundled with Vite.
   - Responsive, accessible CSS design system (<3 KB) supporting `:focus-visible` and `prefers-reduced-motion`.
   - Application dashboard component (`App.tsx`) with live API connection check, accessible live region (`aria-live="polite"`), and local Vite development proxy (`/health` and `/api` -> `http://localhost:5000`).
-  - StrictMode-safe `useEffect` lifecycle with `AbortController` cleanup and clear client-side observation timestamp labeling.
-- **Documentation:** Root `README.md`, `folderstructure.md`, [Stage 1 Implementation Guide](architecture/01-workspace-and-application-foundation.md), ADR 0001, and ADR 0002.
+- **Documentation:** Root `README.md`, `folderstructure.md`, [Stage 1 Guide](architecture/01-workspace-and-application-foundation.md), [Stage 2 Guide](architecture/02-database-and-persistence.md), ADR 0001, ADR 0002, and ADR 0003.
 
 ### Pending Implementation (Upcoming Stages):
-- **Stage 2:** PostgreSQL connection pool, relational schema (`users`, `sessions`, `tasks`), and versioned SQL migrations under `database/`.
 - **Stage 3:** Task CRUD endpoints, Zod request schemas, and server-side session authentication.
 - **Stage 4:** Interactive React Kanban board (Todo, In Progress, Completed).
 - **Stage 5:** Docker multi-stage builds and Docker Compose orchestration.

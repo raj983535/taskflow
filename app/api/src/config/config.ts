@@ -26,6 +26,22 @@ function isValidOrigin(val: string): boolean {
   }
 }
 
+/**
+ * Validates that a string is a valid PostgreSQL connection URI (postgres:// or postgresql://)
+ * with a non-empty hostname.
+ */
+function isValidPostgresUrl(val: string): boolean {
+  try {
+    const url = new URL(val);
+    if (url.protocol !== "postgres:" && url.protocol !== "postgresql:") {
+      return false;
+    }
+    return url.hostname.length > 0;
+  } catch {
+    return false;
+  }
+}
+
 export const envSchema = z.object({
   PORT: z
     .preprocess(
@@ -52,6 +68,16 @@ export const envSchema = z.object({
         .transform((val) => new URL(val).origin)
     )
     .default("http://localhost:5173"),
+
+  DATABASE_URL: z.preprocess(
+    (val) => (val === undefined || val === "" ? undefined : val),
+    z
+      .string()
+      .refine(isValidPostgresUrl, {
+        message: "DATABASE_URL must be a valid postgres:// or postgresql:// connection string",
+      })
+      .optional()
+  ),
 });
 
 export type Config = z.infer<typeof envSchema>;
