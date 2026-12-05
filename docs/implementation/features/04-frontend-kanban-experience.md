@@ -20,8 +20,8 @@ In Stage 3, TaskFlow gained real multi-user authentication (`/api/auth/*`) and u
 - **Authentication, Profile, & Landing Experience:**
   - [app/web/src/features/auth/AuthExperience.tsx](../../../app/web/src/features/auth/AuthExperience.tsx): Sticky glass navigation bar, user-centric hero and feature showcase with SOA animations, and Login/Register form with inline field errors.
   - [app/web/src/features/auth/ProfileModal.tsx](../../../app/web/src/features/auth/ProfileModal.tsx): Clickable account profile dialog allowing signed-in users to edit their display name (`PATCH /api/auth/me`).
-- **Obsidian Bento Kanban Workspace:**
-  - [app/web/src/features/tasks/DashboardWorkspace.tsx](../../../app/web/src/features/tasks/DashboardWorkspace.tsx): Sidebar navigation (`Dashboard`, `Kanban Board`, `High Priority`), greeting header, status filter pills, search bar, Bento overview cards (completion progress, Priority Watchlist, 2x2 status breakdown), and 3-column Kanban board (`To Do`, `In Progress`, `Completed`) with quick status moves, inline delete confirmation, and loading/empty states.
+- **Obsidian Bento Kanban & Admin Workspace:**
+  - [app/web/src/features/tasks/DashboardWorkspace.tsx](../../../app/web/src/features/tasks/DashboardWorkspace.tsx): Sidebar navigation (`Dashboard`, `Kanban Board`, `High Priority`, plus an `Admin` tab shown only when `user.role === "admin"`), greeting header, status filter pills, search bar, Bento overview cards (completion progress, Priority Watchlist, 2x2 status breakdown), and 3-column Kanban board (`To Do`, `In Progress`, `Completed`) with quick status moves, inline delete confirmation, and loading/empty states.
   - [app/web/src/features/tasks/TaskModal.tsx](../../../app/web/src/features/tasks/TaskModal.tsx): Accessible modal (`Escape` key, backdrop close) for creating and editing tasks.
 - **Root App & Styling:**
   - [app/web/src/app/App.tsx](../../../app/web/src/app/App.tsx): Bootstraps session state via `GET /api/auth/me` with `AbortController` (non-blocking, instant load when unauthenticated).
@@ -80,8 +80,9 @@ flowchart TD
 | Check | Result | Evidence or notes |
 |---|---|---|
 | `npm run typecheck --workspaces` | Passed | Zero TypeScript errors across `@taskflow/api` and `@taskflow/web`. |
-| `npm run build --workspaces` | Passed | Web `tsc && vite build` bundled 36 modules (`dist/assets/*.css` 21.19 kB, `*.js` 255.82 kB). |
-| `npm test --workspace=@taskflow/api` | Passed | 37/37 API tests passed. |
+| `npm run build --workspaces` | Passed | Web `tsc && vite build` bundled 37 modules cleanly. |
+| `npm test --workspace=@taskflow/api` | Passed | 40/40 API tests passed (including Admin RBAC). |
+| Chrome DevTools MCP Audit (`390x844` & `1440x900`) | Passed | Verified Landing SOA scroll reveals, Register/Login, `ProfileModal`, `TaskModal`, Kanban board, and zero horizontal overflow (`overflowX: false`). |
 
 ## 10. How to debug it
 
