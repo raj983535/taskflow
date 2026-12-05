@@ -8,12 +8,14 @@ This folder describes the system boundaries, runtime architecture, and request/d
 
 - [0001 — Project folder structure](../decisions/0001-project-folder-structure.md): Accepted layout establishing `app/` (web, api, shared), `database/`, `infrastructure/`, and root concerns.
 - [0002 — Stage 1 application foundation](../decisions/0002-stage-1-application-foundation.md): Accepted tooling establishing npm workspaces, Node.js (>=20), Express 4.21, React 19, Vite 6, TypeScript, Zod, and `node:test`.
+- [0003 — Neon PostgreSQL, `pg` driver, and SQL migrations](../decisions/0003-neon-postgresql-and-data-model.md): Accepted database tooling establishing Neon PostgreSQL, `pg` connection pooling, transactional SQL migrations, and core tables.
 
 ---
 
 ## Implemented Architecture Guides
 
 - **[Stage 1: Workspace and Application Foundation](01-workspace-and-application-foundation.md)**: Full explanation of the monorepo workspace setup, Express security middleware, Zod configuration validation, `/health/live` and `/health/ready` probe design, React 19 client dashboard, Vite development proxy, and automated testing verification.
+- **[Stage 2: PostgreSQL Database and Persistence](02-database-and-persistence.md)**: Full explanation of the `pg` connection pool, Neon TLS configuration, versioned SQL migrations (`users`, `sessions`, `tasks`), live `/health/ready` database probe, graceful pool shutdown, and GitHub Actions CI.
 
 ---
 

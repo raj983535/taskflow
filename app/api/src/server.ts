@@ -1,5 +1,6 @@
 import { app } from "./app.js";
 import { config } from "./config/config.js";
+import { closePool } from "./db/pool.js";
 
 const server = app.listen(config.PORT, () => {
   console.log(`TaskFlow API listening on port ${config.PORT} [${config.NODE_ENV}]`);
@@ -21,13 +22,19 @@ export const shutdown = (signal: string) => {
   }, 10000);
   forceExitTimer.unref();
 
-  server.close((err) => {
+  server.close(async (err) => {
     if (err) {
       console.error("Error encountered while closing HTTP server:", err);
       process.exit(1);
     }
     console.log("HTTP server closed cleanly.");
-    // Extension point for Stage 2: close PostgreSQL connection pool here
+    try {
+      await closePool();
+      console.log("PostgreSQL connection pool closed cleanly.");
+    } catch (poolErr) {
+      console.error("Error encountered while closing PostgreSQL pool:", poolErr);
+      process.exit(1);
+    }
     process.exit(0);
   });
 };

@@ -104,4 +104,36 @@ describe("API Environment Configuration Validation", () => {
       assert.equal(result.success, false);
     });
   });
+
+  describe("DATABASE_URL validation", () => {
+    test("accepts undefined DATABASE_URL", () => {
+      const result = envSchema.safeParse({});
+      assert.equal(result.success, true);
+      if (result.success) {
+        assert.equal(result.data.DATABASE_URL, undefined);
+      }
+    });
+
+    test("accepts valid postgresql:// and postgres:// connection strings", () => {
+      const pgFull = envSchema.safeParse({
+        DATABASE_URL: "postgresql://user:pass@ep-demo.us-east-1.aws.neon.tech/neondb?sslmode=require",
+      });
+      const pgShort = envSchema.safeParse({
+        DATABASE_URL: "postgres://user:pass@localhost:5432/taskflow",
+      });
+      assert.equal(pgFull.success, true);
+      assert.equal(pgShort.success, true);
+    });
+
+    test("rejects non-postgres URLs and malformed strings", () => {
+      const httpUrl = envSchema.safeParse({
+        DATABASE_URL: "https://example.com/db",
+      });
+      const invalid = envSchema.safeParse({
+        DATABASE_URL: "not-a-connection-string",
+      });
+      assert.equal(httpUrl.success, false);
+      assert.equal(invalid.success, false);
+    });
+  });
 });

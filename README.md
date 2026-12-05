@@ -6,18 +6,18 @@ TaskFlow is a task-management application and a practical engineering learning p
 
 ---
 
-## Current Status: Stage 1 Application Foundation
+## Current Status: Stage 2 PostgreSQL and Data Persistence
 
-The repository has completed **Stage 1 (Application Foundation)**:
-- **`app/api/`**: Node.js + Express + TypeScript backend with Helmet security headers, CORS origin enforcement, strongly typed Zod environment validation, graceful shutdown lifecycle, and modular health probes (`/health/live`, `/health/ready`).
+The repository has completed **Stage 1 (Application Foundation)** and **Stage 2 (PostgreSQL and Data Persistence)**:
+- **`app/api/`**: Node.js + Express + TypeScript backend with Helmet security headers, CORS origin enforcement, strongly typed Zod environment validation, `pg` PostgreSQL connection pooling (Neon TLS), transactional SQL migration runner (`db:migrate`), graceful shutdown lifecycle, and modular health probes (`/health/live`, DB-backed `/health/ready`).
+- **`database/migrations/`**: Versioned PostgreSQL migrations (`001_create_users_table.sql`, `002_create_sessions_table.sql`, `003_create_tasks_table.sql`).
 - **`app/web/`**: React 19 + Vite + TypeScript frontend with a responsive design system, client-side health indicator, accessible live regions, and local development proxy routing.
-- **Root Monorepo**: npm workspaces managing `app/api` and `app/web` with unified type checking and built-in automated testing via `node:test`.
+- **Root Monorepo & CI**: npm workspaces managing `app/api` and `app/web` with unified type checking, 30 automated tests via `node:test`, and `.github/workflows/ci.yml`.
 
 **Pending Work (Upcoming Stages):**
-- Stage 2: PostgreSQL relational database persistence and versioned migrations under `database/`.
 - Stage 3: Task CRUD endpoints, Zod request schemas, and server-side session authentication.
 - Stage 4: Interactive React Kanban board.
-- Stages 5–11: Docker, CI/CD, AWS cloud deployment, monitoring, scaling, and infrastructure as code.
+- Stages 5–11: Docker, advanced CI/CD, AWS cloud deployment, monitoring, scaling, and infrastructure as code.
 
 ---
 
@@ -48,7 +48,7 @@ The repository has completed **Stage 1 (Application Foundation)**:
 | Backend API | Node.js + Express + TypeScript | Express 4.21, TypeScript 5.7, Zod 3.24 | Implemented (Stage 1) |
 | Web Frontend | React + TypeScript | React 19, Vite 6, Plain CSS | Implemented (Stage 1) |
 | Testing | Native Test Runner | `node:test`, `node:assert`, `tsx` | Implemented (Stage 1) |
-| Database | PostgreSQL | Planned `pg` driver + migrations | Open (Stage 2) |
+| Database | PostgreSQL (Neon) | `pg` driver + versioned SQL migrations | Implemented (Stage 2, ADR 0003) |
 | Cloud Path | AWS | VPC, ECS/EC2, RDS | Planned (Stage 7+) |
 
 ---
