@@ -5,6 +5,7 @@ This folder explains what users can do in TaskFlow and how each feature works th
 ## Implemented Feature Guides
 
 - **[Stage 3: Authentication, Authorization, and Core Task CRUD API](03-authentication-and-task-api.md)**: Multi-user registration, login, logout, `HttpOnly` session cookies, `scrypt` password hashing, and ownership-enforced `/api/tasks` endpoints.
+- **[Stage 4: Frontend Experience, Scroll-On Animations, and Bento Kanban Board](04-frontend-kanban-experience.md)**: Dark obsidian + lavender-plum React UI with custom `IntersectionObserver` Scroll-On Animations (SOA), Login/Register views, Bento overview cards, and 3-column Kanban board.
 
 ## What belongs here
 

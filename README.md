@@ -6,16 +6,15 @@ TaskFlow is a task-management application and a practical engineering learning p
 
 ---
 
-## Current Status: Stage 3 Authentication, Authorization, and Core Task API
+## Current Status: Stage 4 Frontend and Task Management Experience
 
-The repository has completed **Stage 1 (Application Foundation)**, **Stage 2 (PostgreSQL and Data Persistence)**, and **Stage 3 (Authentication, Authorization, and Core Task CRUD API)**:
+The repository has completed **Stage 1 (Application Foundation)**, **Stage 2 (PostgreSQL and Data Persistence)**, **Stage 3 (Authentication, Authorization, and Core Task CRUD API)**, and **Stage 4 (Frontend and Task Management Experience)**:
 - **`app/api/`**: Node.js + Express + TypeScript backend with Helmet, CORS, Zod validation, `pg` connection pooling (Neon TLS), transactional SQL migrations (`db:migrate`), `scrypt` + `HttpOnly` session auth (`/api/auth/*`), ownership-enforced Task CRUD (`/api/tasks/*`), graceful shutdown, and health probes (`/health/live`, `/health/ready`).
 - **`database/migrations/`**: Versioned PostgreSQL migrations (`001_create_users_table.sql`, `002_create_sessions_table.sql`, `003_create_tasks_table.sql`).
-- **`app/web/`**: React 19 + Vite + TypeScript frontend with a responsive design system, client-side health indicator, accessible live regions, and local development proxy routing.
+- **`app/web/`**: React 19 + Vite + TypeScript frontend featuring a dark obsidian + lavender Bento UI, `IntersectionObserver` Scroll-On Animations (SOA), Login/Register screens, and an interactive 3-column Kanban board (`To Do`, `In Progress`, `Completed`).
 - **Root Monorepo & CI**: npm workspaces managing `app/api` and `app/web` with unified type checking, 37 automated tests via `node:test`, and `.github/workflows/ci.yml`.
 
 **Pending Work (Upcoming Stages):**
-- Stage 4: Interactive React Kanban board and authentication UI.
 - Stages 5–11: Docker, advanced CI/CD, AWS cloud deployment, monitoring, scaling, and infrastructure as code.
 
 ---

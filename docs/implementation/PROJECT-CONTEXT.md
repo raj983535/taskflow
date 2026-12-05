@@ -1,7 +1,7 @@
 # TaskFlow project context for coding agents
 
 **Last reviewed:** 2026-12-05  
-**Current state:** Stage 3 Authentication, Authorization, and Core Task CRUD API (Implemented & Verified)  
+**Current state:** Stage 4 Frontend and Task Management Experience (Implemented & Verified)  
 **Purpose:** Give a human or AI coding agent complete, accurate context to begin work safely without relying on a private chat history.
 
 ---
@@ -56,14 +56,14 @@ Do not quietly substitute other frameworks, databases, or cloud providers withou
 - **Database Schema (`database/migrations/`, Stage 2):**
   - `001_create_users_table.sql`, `002_create_sessions_table.sql`, `003_create_tasks_table.sql` applied and verified against Neon PostgreSQL.
 - **Early CI (Stage 2):** `.github/workflows/ci.yml` running typechecks, API tests, and workspace builds on `main`.
-- **Web Frontend (`app/web`, Stage 1):**
-  - React 19 + TypeScript browser application bundled with Vite.
-  - Responsive, accessible CSS design system (<3 KB) supporting `:focus-visible` and `prefers-reduced-motion`.
-  - Application dashboard component (`App.tsx`) with live API connection check, accessible live region (`aria-live="polite"`), and local Vite development proxy (`/health` and `/api` -> `http://localhost:5000`).
-- **Documentation:** Root `README.md`, `folderstructure.md`, [Stage 1 Guide](architecture/01-workspace-and-application-foundation.md), [Stage 2 Guide](architecture/02-database-and-persistence.md), [Stage 3 Guide](features/03-authentication-and-task-api.md), ADR 0001, ADR 0002, ADR 0003, and ADR 0004.
+- **Web Frontend (`app/web`, Stage 4):**
+  - React 19 + TypeScript browser application bundled with Vite (`36` modules).
+  - Dark obsidian + lavender-plum Bento UI (`app/web/src/styles/index.css`) with custom `IntersectionObserver` Scroll-On Animations (`useScrollReveal`, `Reveal`), `:focus-visible`, and `prefers-reduced-motion`.
+  - Complete authentication experience (`AuthExperience.tsx`) wired to `/api/auth/register` and `/api/auth/login` with inline Zod error mapping.
+  - Interactive Bento dashboard & 3-column Kanban board (`DashboardWorkspace.tsx`, `TaskModal.tsx`) wired to `/api/tasks/*` with search, status filtering, priority watchlist, quick status moves, and two-step delete confirmation.
+- **Documentation:** Root `README.md`, `folderstructure.md`, [Stage 1 Guide](architecture/01-workspace-and-application-foundation.md), [Stage 2 Guide](architecture/02-database-and-persistence.md), [Stage 3 Guide](features/03-authentication-and-task-api.md), [Stage 4 Guide](features/04-frontend-kanban-experience.md), ADR 0001, ADR 0002, ADR 0003, and ADR 0004.
 
 ### Pending Implementation (Upcoming Stages):
-- **Stage 4:** Interactive React Kanban board (Todo, In Progress, Completed) and authentication UI.
 - **Stage 5:** Docker multi-stage builds and Docker Compose orchestration.
 - **Stage 6:** GitHub Actions CI/CD workflows for automated linting, testing, and builds.
 - **Stages 7–11:** AWS deployment, monitoring, scaling, Kubernetes, and Terraform.
