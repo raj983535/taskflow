@@ -13,11 +13,15 @@ import type { TasksRepository } from "./modules/tasks/tasks.types.js";
 import { createAdminRouter } from "./modules/admin/admin.routes.js";
 import { createPgAdminRepository } from "./modules/admin/admin.repository.js";
 import type { AdminRepository } from "./modules/admin/admin.types.js";
+import { requestContextMiddleware, type RequestWithId } from "./middleware/requestContext.js";
+import { createRateLimiter } from "./middleware/rateLimit.js";
+import { logger } from "./shared/logger.js";
 
 export interface AppDependencies {
   authRepo?: AuthRepository;
   tasksRepo?: TasksRepository;
   adminRepo?: AdminRepository;
+  authRateLimitMax?: number;
 }
 
 /**
@@ -28,10 +32,16 @@ export function createApp(deps: AppDependencies = {}): Express {
   const authRepo = deps.authRepo ?? createPgAuthRepository();
   const tasksRepo = deps.tasksRepo ?? createPgTasksRepository();
   const adminRepo = deps.adminRepo ?? createPgAdminRepository();
+  const authLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    maxRequests: deps.authRateLimitMax ?? 40,
+    message: "Too many authentication attempts. Please wait a few minutes and try again.",
+  });
 
   // Security baseline: disable X-Powered-By and apply Helmet headers
   application.disable("x-powered-by");
   application.use(helmet());
+  application.use(requestContextMiddleware);
 
   // Cross-Origin Resource Sharing: strictly restricted to validated frontend origin
   application.use(
@@ -50,7 +60,9 @@ export function createApp(deps: AppDependencies = {}): Express {
   // Mount Health Check Probes
   application.use("/health", healthRouter);
 
-  // Mount Stage 3/4 Auth, Task, and Admin API routes
+  // Mount Stage 3/4 Auth, Task, and Admin API routes (with brute-force rate limit on login/register)
+  application.use("/api/auth/login", authLimiter);
+  application.use("/api/auth/register", authLimiter);
   application.use("/api/auth", createAuthRouter(authRepo));
   application.use("/api/tasks", createTasksRouter(tasksRepo, authRepo));
   application.use("/api/admin", createAdminRouter(adminRepo, authRepo));
@@ -75,12 +87,15 @@ export function createApp(deps: AppDependencies = {}): Express {
   });
 
   // Centralized Error Handling Middleware
-  application.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  application.use((err: Error, req: RequestWithId, res: Response, _next: NextFunction) => {
     if (err instanceof DatabaseNotConfiguredError) {
       res.status(503).json({ message: "Database service is not configured." });
       return;
     }
-    console.error("Unhandled API error:", err);
+    logger.error("Unhandled API error", {
+      requestId: req.requestId,
+      errorMessage: err.message,
+    });
     res.status(500).json({
       message: config.NODE_ENV === "production" ? "Internal server error" : err.message,
     });
