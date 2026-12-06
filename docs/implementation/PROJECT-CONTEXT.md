@@ -1,7 +1,7 @@
 # TaskFlow project context for coding agents
 
 **Last reviewed:** 2026-12-06  
-**Current state:** Stage 6 Automated CI/CD and Cloud Docker Verification (Implemented)  
+**Current state:** Stage 7 Observability, Structured Logging, and Auth Security Hardening (Implemented & Verified)  
 **Purpose:** Give a human or AI coding agent complete, accurate context to begin work safely without relying on a private chat history.
 
 ---
@@ -52,7 +52,8 @@ Do not quietly substitute other frameworks, databases, or cloud providers withou
   - Modular health endpoints: `/health/live` (process liveness probe) and `/health/ready` (live PostgreSQL `SELECT 1` readiness probe returning `200` or `503`).
   - **Authentication & Authorization (`app/api/src/modules/auth/`):** `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, `PATCH /api/auth/me`, `createRequireAuth` middleware, `scrypt` password hashing, and SHA-256 `HttpOnly` session cookies.
   - **Task CRUD (`app/api/src/modules/tasks/`):** `GET /api/tasks`, `POST /api/tasks`, `PATCH /api/tasks/:id`, `DELETE /api/tasks/:id` with Zod validation and SQL-level `user_id` ownership isolation.
-  - Automated test suite using `node:test` covering configuration validation, pool/migration logic, auth crypto & flows, task CRUD & ownership isolation, health probes, 404 handling, and security headers (37 passing tests).
+  - Structured JSON logger with automatic secret redaction (`app/api/src/shared/logger.ts`), `X-Request-Id` correlation middleware (`requestContext.ts`), and brute-force rate limiting on `/api/auth/login` & `/api/auth/register` (`rateLimit.ts`).
+  - Automated test suite using `node:test` covering configuration validation, pool/migration logic, auth crypto & flows, task CRUD & ownership isolation, admin RBAC, observability/rate-limiting, health probes, 404 handling, and security headers (45 passing tests).
 - **Database Schema (`database/migrations/`, Stage 2):**
   - `001_create_users_table.sql`, `002_create_sessions_table.sql`, `003_create_tasks_table.sql`, `004_add_user_role.sql` applied and verified against Neon PostgreSQL.
 - **Early CI (Stage 2):** `.github/workflows/ci.yml` running typechecks, API tests, and workspace builds on `main`.
@@ -65,10 +66,10 @@ Do not quietly substitute other frameworks, databases, or cloud providers withou
   - Multi-stage `Dockerfile.api`, `Dockerfile.web`, `.dockerignore`, `nginx.conf`, `docker-compose.yml`, and `.env.docker.example` (ready to run with `docker compose up --build`; not yet executed locally because Docker is not installed on this machine).
 - **CI/CD & Cloud Container Verification (`.github/workflows/ci.yml`, Stage 6):**
   - Automated `verify` job (Node 22 typecheck, 41 API tests, workspace builds) and `docker` job (`docker compose config`, `Dockerfile.api` build + `/health/live` container smoke test, `Dockerfile.web` build).
-- **Documentation:** Root `README.md`, `folderstructure.md`, [Stage 1 Guide](architecture/01-workspace-and-application-foundation.md), [Stage 2 Guide](architecture/02-database-and-persistence.md), [Stage 3 Guide](features/03-authentication-and-task-api.md), [Stage 4 Guide](features/04-frontend-kanban-experience.md), [Stage 5 Guide](infrastructure/05-docker-and-compose.md), [Stage 6 Guide](infrastructure/06-ci-cd-and-container-verification.md), and ADRs 0001–0005.
+- **Documentation:** Root `README.md`, `folderstructure.md`, [Stage 1 Guide](architecture/01-workspace-and-application-foundation.md), [Stage 2 Guide](architecture/02-database-and-persistence.md), [Stage 3 Guide](features/03-authentication-and-task-api.md), [Stage 4 Guide](features/04-frontend-kanban-experience.md), [Stage 5 Guide](infrastructure/05-docker-and-compose.md), [Stage 6 Guide](infrastructure/06-ci-cd-and-container-verification.md), [Stage 7 Guide](infrastructure/07-observability-and-security-hardening.md), and ADRs 0001–0005.
 
 ### Pending Implementation (Upcoming Stages):
-- **Stages 7–11:** AWS deployment, monitoring, scaling, Kubernetes, and Terraform.
+- **Stages 8–11:** AWS cloud deployment, scaling, Kubernetes, and Terraform (requires explicit cost approval before provisioning any live cloud resources).
 
 ---
 
