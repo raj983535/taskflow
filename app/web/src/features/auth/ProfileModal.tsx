@@ -1,18 +1,26 @@
 import { useEffect, useState, FormEvent } from "react";
 import { ApiClientError, authApi } from "../../services/apiClient";
 import type { User } from "../../types/api";
-import { CloseIcon } from "../../components/Icons";
+import { CloseIcon, LogoutIcon } from "../../components/Icons";
 
 interface ProfileModalProps {
   open: boolean;
   user: User;
   onClose: () => void;
   onUpdated: (user: User) => void;
+  onLogout: () => Promise<void>;
 }
 
-export function ProfileModal({ open, user, onClose, onUpdated }: ProfileModalProps) {
+export function ProfileModal({
+  open,
+  user,
+  onClose,
+  onUpdated,
+  onLogout,
+}: ProfileModalProps) {
   const [name, setName] = useState(user.name);
   const [saving, setSaving] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<string | null>(null);
 
@@ -21,6 +29,7 @@ export function ProfileModal({ open, user, onClose, onUpdated }: ProfileModalPro
       setName(user.name);
       setErrorMessage(null);
       setFieldError(null);
+      setLoggingOut(false);
     }
   }, [open, user]);
 
@@ -60,6 +69,15 @@ export function ProfileModal({ open, user, onClose, onUpdated }: ProfileModalPro
     }
   }
 
+  async function handleLogoutClick() {
+    setLoggingOut(true);
+    try {
+      await onLogout();
+    } finally {
+      setLoggingOut(false);
+    }
+  }
+
   return (
     <div
       className="modal-backdrop"
@@ -77,7 +95,7 @@ export function ProfileModal({ open, user, onClose, onUpdated }: ProfileModalPro
         <div className="modal-header">
           <div>
             <h2 id="profile-modal-title">Account Profile</h2>
-            <p className="modal-subtitle">Update how your name appears in TaskFlow.</p>
+            <p className="modal-subtitle">Manage your display name and session.</p>
           </div>
           <button
             type="button"
@@ -115,13 +133,34 @@ export function ProfileModal({ open, user, onClose, onUpdated }: ProfileModalPro
             {fieldError && <span className="field-error">{fieldError}</span>}
           </div>
 
-          <div className="modal-actions">
-            <button type="button" className="btn-ghost" onClick={onClose} disabled={saving}>
-              Cancel
+          <div className="modal-actions modal-actions--split">
+            <button
+              type="button"
+              className="btn-ghost btn-logout-danger"
+              onClick={handleLogoutClick}
+              disabled={saving || loggingOut}
+            >
+              <LogoutIcon size={15} />
+              <span>{loggingOut ? "Signing out..." : "Logout"}</span>
             </button>
-            <button type="submit" className="btn-primary" disabled={saving}>
-              {saving ? "Saving..." : "Save Profile"}
-            </button>
+
+            <div className="modal-actions-right">
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={onClose}
+                disabled={saving || loggingOut}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="btn-primary"
+                disabled={saving || loggingOut}
+              >
+                {saving ? "Saving..." : "Save Profile"}
+              </button>
+            </div>
           </div>
         </form>
       </div>

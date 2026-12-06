@@ -889,6 +889,13 @@ a {
   color: #0b0710;
   font-weight: 700;
   font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.user-avatar--sm {
+  width: 22px;
+  height: 22px;
+  font-size: 0.72rem;
 }
 
 .user-pill-meta {
@@ -1411,6 +1418,25 @@ a {
   justify-content: flex-end;
   gap: 0.65rem;
   margin-top: 0.5rem;
+}
+
+.modal-actions--split {
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.modal-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-left: auto;
+}
+
+.btn-logout-danger:hover:not(:disabled) {
+  background: rgba(248, 113, 113, 0.14);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: var(--danger);
 }
 
 /* ---------- Admin Panel ---------- */

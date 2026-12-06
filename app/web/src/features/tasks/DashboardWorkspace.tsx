@@ -16,7 +16,6 @@ import {
   DashboardIcon,
   EditIcon,
   KanbanIcon,
-  LogoutIcon,
   PlusIcon,
   PriorityIcon,
   SearchIcon,
@@ -276,8 +275,10 @@ export function DashboardWorkspace({
             onClick={() => setProfileOpen(true)}
           >
             <div className="sidebar-health-row">
-              <EditIcon size={14} />
-              <span className="sidebar-health-title">Edit Profile</span>
+              <span className="user-avatar user-avatar--sm" aria-hidden="true">
+                {avatarLetter}
+              </span>
+              <span className="sidebar-health-title">Profile</span>
             </div>
             <span className="sidebar-health-meta">{displayName}</span>
           </button>
@@ -298,7 +299,7 @@ export function DashboardWorkspace({
               type="button"
               className="user-pill user-pill--btn"
               onClick={() => setProfileOpen(true)}
-              title="Edit your profile"
+              title="Open profile"
             >
               <span className="user-avatar" aria-hidden="true">
                 {avatarLetter}
@@ -307,17 +308,6 @@ export function DashboardWorkspace({
                 <span className="user-pill-name">{displayName}</span>
                 <span className="user-pill-email">{user.email}</span>
               </div>
-              <EditIcon size={13} className="user-pill-edit" />
-            </button>
-
-            <button
-              type="button"
-              className="btn-ghost btn-logout"
-              onClick={onLogout}
-              title="Sign out"
-            >
-              <LogoutIcon size={16} />
-              <span>Logout</span>
             </button>
           </div>
         </header>
@@ -675,6 +665,7 @@ export function DashboardWorkspace({
         user={user}
         onClose={() => setProfileOpen(false)}
         onUpdated={onUserUpdated}
+        onLogout={onLogout}
       />
     </div>
   );
