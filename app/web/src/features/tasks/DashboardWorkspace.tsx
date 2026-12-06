@@ -221,11 +221,25 @@ export function DashboardWorkspace({
   return (
     <div className="workspace-shell">
       <aside className="sidebar glass-panel" aria-label="Workspace navigation">
-        <div className="sidebar-brand">
-          <span className="brand-icon-wrap">
-            <BrandMarkIcon size={20} />
-          </span>
-          <span className="brand-text">TaskFlow</span>
+        <div className="sidebar-top-row">
+          <div className="sidebar-brand">
+            <span className="brand-icon-wrap">
+              <BrandMarkIcon size={20} />
+            </span>
+            <span className="brand-text">TaskFlow</span>
+          </div>
+
+          <button
+            type="button"
+            className="sidebar-profile-mobile"
+            onClick={() => setProfileOpen(true)}
+            title="Open profile"
+          >
+            <span className="user-avatar user-avatar--sm" aria-hidden="true">
+              {avatarLetter}
+            </span>
+            <span>{displayName}</span>
+          </button>
         </div>
 
         <nav className="sidebar-nav">
@@ -292,23 +306,6 @@ export function DashboardWorkspace({
               Welcome, <span className="text-lavender">{displayName}</span>
             </h1>
             <p>Here is your personal TaskFlow workspace overview</p>
-          </div>
-
-          <div className="topbar-actions">
-            <button
-              type="button"
-              className="user-pill user-pill--btn"
-              onClick={() => setProfileOpen(true)}
-              title="Open profile"
-            >
-              <span className="user-avatar" aria-hidden="true">
-                {avatarLetter}
-              </span>
-              <div className="user-pill-meta">
-                <span className="user-pill-name">{displayName}</span>
-                <span className="user-pill-email">{user.email}</span>
-              </div>
-            </button>
           </div>
         </header>
 
