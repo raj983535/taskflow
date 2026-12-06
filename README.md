@@ -6,17 +6,17 @@ TaskFlow is a task-management application and a practical engineering learning p
 
 ---
 
-## Current Status: Stage 5 Docker & Local Container Stack
+## Current Status: Stage 6 Automated CI/CD & Cloud Docker Verification
 
-The repository has completed **Stages 1–4** and implemented **Stage 5 (Docker & Docker Compose)**:
+The repository has completed **Stages 1–6**:
 - **`app/api/`**: Node.js + Express + TypeScript backend with Helmet, CORS, Zod validation, `pg` connection pooling (Neon TLS), transactional SQL migrations (`db:migrate`), `scrypt` + `HttpOnly` session auth (`/api/auth/*`), backend-enforced Admin RBAC (`/api/admin/*`), ownership-enforced Task CRUD (`/api/tasks/*`), graceful shutdown, and health probes (`/health/live`, `/health/ready`).
 - **`database/migrations/`**: Versioned PostgreSQL migrations (`001`–`004`).
 - **`app/web/`**: React 19 + Vite + TypeScript frontend featuring a dark obsidian + lavender Bento UI, `IntersectionObserver` Scroll-On Animations (SOA), Login/Register screens, editable Profile modal, Admin overview, and a mobile-responsive 3-column Kanban board.
 - **`infrastructure/docker/`**: Multi-stage `Dockerfile.api`, `Dockerfile.web`, `nginx.conf`, and `docker-compose.yml` for local PostgreSQL + migrations + API + Web.
-- **Root Monorepo & CI**: npm workspaces managing `app/api` and `app/web` with unified type checking, 41 automated tests via `node:test`, and `.github/workflows/ci.yml`.
+- **Root Monorepo & CI (`.github/workflows/ci.yml`)**: npm workspaces with unified type checking, 41 automated tests via `node:test`, and cloud Docker Compose/image build + container smoke verification on `main`.
 
 **Pending Work (Upcoming Stages):**
-- Stages 6–11: Advanced CI/CD container checks, AWS cloud deployment, monitoring, scaling, and infrastructure as code.
+- Stages 7–11: AWS cloud deployment, monitoring, scaling, Kubernetes, and Terraform.
 
 ---
 
